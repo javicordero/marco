@@ -197,9 +197,8 @@ Commit inicial publicado: `734d110` (`chore: prepare Marco image viewer project`
 
 - Ejecutable: `cargo build --locked --release`, instalación con
   `bash scripts/install.sh`. Ver ambos README.
-- Primera versión: PNG, JPEG y WebP fijos; abre, ajusta, amplía y recorre la
-  carpeta sin miniaturas. Una ventana por ejecución, con registro MIME
-  automático y sin guardar la sesión. Sin conversión ICC, aislamiento ni
+- PNG, APNG, JPEG, WebP, GIF, BMP, TIFF, ICO y Netpbm (imagen fija); abre, ajusta, amplía y recorre la
+  carpeta sin miniaturas. Una ventana por ejecución, con selección automática como visor predeterminado al instalar y sin guardar la sesión. Sin conversión ICC, aislamiento ni
   animación. Nombre y licencia de distribución pendientes de confirmación.
 - Pruebas y límites: [matriz de aceptación](pruebas.md). Falta la comprobación
   humana en Plasma desbloqueada, con una captura nueva y periféricos físicos.

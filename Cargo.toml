@@ -5,7 +5,8 @@ edition = "2024"
 
 [dependencies]
 rune = { git = "https://github.com/anomalyco/rune", rev = "a32440d3cf787e90bb9eafcf6618ea1b67eadfac", features = ["native-file-dialog"] }
-image = { version = "0.25.10", default-features = false, features = ["png","jpeg","webp"] }
+image = { version = "0.25.10", default-features = false, features = ["png","jpeg","webp","bmp","gif","ico","tiff","pnm"] }
+png = "0.18.1"
 zune-jpeg = "0.5.15"
 
 # Cargo does not inherit [patch.crates-io] from dependencies; keep these on the same URL and rev as `rune`.

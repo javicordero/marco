@@ -131,3 +131,29 @@ En 4K se solapan (72,0–85,7 y 74,9–88,2 ms); no se atribuye una mejora
 clara de latencia a esa resolución. La reducción corresponde al pico del
 proceso, no a la memoria en reposo ni al pico del grupo de control.
 La serie histórica de 90 s corresponde a la versión previa.
+
+## PNG RGB8 por filas · comparación con 9610521
+
+La conversión directa de cada fila al búfer RGBA evita conservar otra imagen
+RGB completa. Se aplica a PNG RGB8 no entrelazados sin transparencia, EXIF ni
+animación. Misma configuración Wayland, seis aperturas por combinación en
+orden alterno, descartado el primer par. Medianas de [las muestras](medidas/rgb.jsonl).
+
+| PNG | Presentación (ms) | Pico RSS (MiB) | CPU en 1 s (ms) |
+|---|---:|---:|---:|
+| RGB 3840 × 2160 | 82,7 → 81,1 | 98,1 → 78,1 | 115,3 → 111,8 |
+| RGB 8000 × 6000 | 301,5 → 256,4 | 364,0 → 230,7 | 359,7 → 315,2 |
+| RGBA 8000 × 6000 (control) | 244,0 → 247,6 | 228,6 → 230,5 | 297,8 → 303,8 |
+
+En RGB de 48 MP la presentación pasó de 294,7–309,5 a 251,8–264,3 ms.
+En 4K y en el control RGBA los rangos se solapan. Para reproducir, guardar
+el binario de 9610521 en `target/pre-formats` y compilar la versión actual.
+
+```sh
+mkdir -p target/rgb
+for size in 3840x2160 8000x6000; do
+    ffmpeg -loglevel error -y -f lavfi -i "testsrc=size=$size" -frames:v 1 -pix_fmt rgb24 "target/rgb/$size.png"
+done
+bash scripts/virtual.sh python scripts/measure.py --seconds 1 --runs 6 \
+  --baseline target/pre-formats target/rgb/{3840x2160,8000x6000}.png target/fixtures/8000x6000.png
+```

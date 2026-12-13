@@ -10,7 +10,10 @@ use std::{
 const MAX_BYTES: u64 = 256 << 20;
 const MAX_SIDE: u32 = 8192;
 
-pub const EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "webp"];
+pub const EXTENSIONS: &[&str] = &[
+    "png", "jpg", "jpeg", "webp", "jfif", "jpe", "apng", "bmp", "gif", "ico", "tiff", "tif", "pbm",
+    "pgm", "ppm", "pnm", "pam",
+];
 
 #[derive(Debug, PartialEq)]
 pub enum Failure {
@@ -66,6 +69,9 @@ pub fn decode(path: &Path) -> Result<Pixels, Failure> {
         if header != *b"\0\0\0\0IEND\xaeB`\x82" {
             return Err(Failure::Damaged);
         }
+        if let Some(pixels) = rgb_png(&mut source)? {
+            return Ok(pixels);
+        }
     } else if format == ImageFormat::Jpeg {
         source.rewind()?;
         let mut bytes = Vec::with_capacity(meta.len() as usize);
@@ -74,11 +80,64 @@ pub fn decode(path: &Path) -> Result<Pixels, Failure> {
             return Err(Failure::Large);
         }
         return jpeg(&bytes);
-    } else if format != ImageFormat::WebP {
+    } else if !matches!(
+        format,
+        ImageFormat::WebP
+            | ImageFormat::Gif
+            | ImageFormat::Bmp
+            | ImageFormat::Tiff
+            | ImageFormat::Ico
+            | ImageFormat::Pnm
+    ) {
         return Err(Failure::Unsupported);
     }
     source.rewind()?;
     decode_image(source, format)
+}
+
+// Expand RGB a row at a time instead of retaining a second full-size image.
+fn rgb_png(source: &mut BufReader<fs::File>) -> Result<Option<Pixels>, Failure> {
+    source.rewind()?;
+    let mut header = [0; 29];
+    source.read_exact(&mut header)?;
+    // IHDR: 8-bit RGB, non-interlaced. Leave other layouts to image.
+    if header[24..] != [8, 2, 0, 0, 0] {
+        return Ok(None);
+    }
+    source.rewind()?;
+    let mut decoder = png::Decoder::new_with_limits(
+        source,
+        png::Limits {
+            bytes: MAX_BYTES as usize,
+        },
+    );
+    let info = decoder.read_header_info().map_err(|_| Failure::Damaged)?;
+    if info.width > MAX_SIDE || info.height > MAX_SIDE {
+        return Err(Failure::Large);
+    }
+    let mut reader = decoder.read_info().map_err(|_| Failure::Damaged)?;
+    let info = reader.info();
+    if info.trns.is_some() || info.exif_metadata.is_some() || info.animation_control.is_some() {
+        return Ok(None);
+    }
+    let (width, height) = (info.width, info.height);
+    let mut rgba = vec![0; width as usize * height as usize * 4];
+    for line in rgba.chunks_exact_mut(width as usize * 4) {
+        let row = reader
+            .next_row()
+            .map_err(|_| Failure::Damaged)?
+            .ok_or(Failure::Damaged)?;
+        for (pixel, rgb) in line
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .zip(row.data().as_chunks::<3>().0)
+        {
+            *pixel = [rgb[0], rgb[1], rgb[2], 255];
+        }
+    }
+    reader.finish().map_err(|_| Failure::Damaged)?;
+    Ok(Some(Pixels::from_rgba(width, height, rgba)))
 }
 
 // Ask image's JPEG backend for the final texture format directly. This avoids

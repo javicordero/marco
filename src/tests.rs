@@ -196,3 +196,30 @@ fn jpeg_pixels_match_reference_including_gray_and_odd_sizes() {
         }
     }
 }
+
+#[test]
+fn more_formats_and_rgb_png() {
+    let dir = std::env::temp_dir().join(format!("marco-formats-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let rgb = image::RgbImage::from_fn(17, 7, |x, y| image::Rgb([x as u8, y as u8, 201]));
+    let expected = image::DynamicImage::ImageRgb8(rgb.clone()).into_rgba8();
+    let mut previous = dir.join("0.jpg");
+    for (i, ext) in ["png", "bmp", "gif", "ico", "tiff", "ppm"]
+        .iter()
+        .enumerate()
+    {
+        let path = dir.join(format!("{}.{ext}", i + 1));
+        if *ext == "ico" {
+            // The ICO decoder expects embedded PNG icons with an alpha channel.
+            expected.save(&path).unwrap();
+        } else {
+            rgb.save(&path).unwrap();
+        }
+        assert_eq!(load::neighbor(&previous, true), Ok(path.clone()));
+        let pixels = load::decode(&path).unwrap_or_else(|e| panic!("{ext}: {e:?}"));
+        assert_eq!(pixels.size(), (17, 7));
+        assert_eq!(pixels.rgba(), expected.as_raw().as_slice(), "{ext}");
+        previous = path;
+    }
+    fs::remove_dir_all(dir).unwrap();
+}

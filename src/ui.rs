@@ -277,7 +277,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                     .color(accent),
             )
             .child(
-                text("PNG   ·   JPEG   ·   WebP")
+                text("PNG · JPEG · WebP · GIF · BMP · TIFF · ICO · PNM")
                     .font(rune::TextStyle::new(13., 500.))
                     .color(ink),
             );

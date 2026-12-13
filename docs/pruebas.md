@@ -102,11 +102,14 @@ la retirada del binario, del `.desktop` y de las entradas MIME. La prueba
 ejecutó los comandos directamente, sin iniciar otra conversación de IA. En la
 cuenta real se desinstaló y reinstaló Marco. GIO y `xdg-mime query default`
 volvieron a indicar Chrome en el instalador original sin registro MIME.
-Desde la actualización del visor, el registro es automático. Se comprobó que
-`KApplicationTrader::queryByMimeType` incluye Marco en los tres formatos.
-En un perfil temporal se conservó una elección explícita de Chrome al instalar,
-`--default` situó a Marco primero en KDE y al desinstalar desapareció de las
-tres listas. Sin preferencia explícita, GIO y KDE pueden ordenar distinto.
+La instalación actual selecciona Marco automáticamente. En un perfil de prueba
+con espacios, `--register` conservó Chrome para PNG; la instalación sin opciones
+lo sustituyó. Se comprobó `KApplicationTrader::preferredService` para los 12
+tipos MIME y se verificó la caché vacía tras desinstalar. Sin preferencia
+explícita, GIO y KDE pueden ordenar distinto.
+En la cuenta real, KDE y `xdg-mime query default` confirmaron Marco para
+los 12 tipos después de instalar sin opciones. La prueba
+`more_formats_and_rgb_png` compara píxeles y navegación entre formatos.
 No hay icono propio ni caché de iconos que retirar. Las insignias descargadas
 miden 91 + 91 px y 133 px en su línea aparte; los dos fondos y el glifo
 coinciden con la ficha. Las capturas son de ventanas nativas en Sway virtual.

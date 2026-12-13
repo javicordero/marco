@@ -2,7 +2,7 @@
 
 <p align="center"><strong>Abre la captura, lee la letra pequeña y pasa a la siguiente.</strong></p>
 
-Marco es un visor local de PNG, JPEG y WebP para Linux. Abre capturas de Capturador y otras imágenes sin importarlas a una biblioteca.
+Marco es un visor local de PNG, APNG, JPEG, WebP, GIF, BMP, TIFF, ICO y Netpbm para Linux. Abre capturas de Capturador y otras imágenes sin importarlas a una biblioteca. Muestra una imagen fija en archivos animados y la primera página de los TIFF.
 
 <p align="center">
   <a href="docs/packaging.md"><img alt="Probado en Arch Linux" src="https://img.shields.io/badge/Linux-Arch-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=linux&amp;logoColor=91BBFF"></a>
@@ -43,13 +43,13 @@ bash scripts/install.sh
 desktop-file-validate "${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.javicordero.marco.desktop"
 ~/.local/bin/marco docs/assets/desktop-es.png
 Verifica que se ve la imagen ajustada y el título dice desktop-es.png. Cierra
-la ventana de prueba. No uses sudo ni sobrescribas preferencias MIME explícitas.
+la ventana de prueba. No uses sudo. Verifica que Marco es el visor predeterminado.
 Dime si falta algún requisito.
 ```
 
 ## Instalación manual
 
-Necesitas Git, Rust estable y Cargo, herramientas C/C++, pkgconf, Bash, Python 3, desktop-file-utils, Wayland, libxkbcommon, controladores gráficos y un portal de archivos operativo. [Requisitos de Linux y rutas](docs/packaging.md).
+Necesitas Git, Rust estable y Cargo, herramientas C/C++, pkgconf, Bash, Python 3, desktop-file-utils, xdg-utils, Wayland, libxkbcommon, controladores gráficos y un portal de archivos operativo. [Requisitos de Linux y rutas](docs/packaging.md).
 
 ```sh
 git clone --branch main https://github.com/javicordero/marco.git
@@ -61,7 +61,7 @@ desktop-file-validate "${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.gith
 ~/.local/bin/marco docs/assets/desktop-es.png
 ```
 
-El instalador escribe `~/.local/bin/marco` y un lanzador de usuario para **Abrir con**. Marco se registra para PNG, JPEG y WebP. En KDE puedes elegirlo en **Preferencias del sistema → Aplicaciones predeterminadas → Visor de imágenes**. También puedes instalarlo y elegirlo para los tres formatos con `bash scripts/install.sh --default` (requiere `xdg-utils`). Repite la compilación y la instalación para actualizar. Para retirar ambos y regenerar la caché MIME usa `bash scripts/install.sh uninstall`. Se conservan tus imágenes.
+El instalador escribe `~/.local/bin/marco` y un lanzador de usuario para **Abrir con**. La instalación selecciona Marco como visor predeterminado para los formatos compatibles, incluso si ya tenías otro. Usa `bash scripts/install.sh --register` para registrarlo sin cambiar preferencias explícitas. Repite la compilación y la instalación para actualizar. Para retirar ambos y regenerar la caché MIME usa `bash scripts/install.sh uninstall`. Se conservan tus imágenes.
 
 ## Primera imagen
 

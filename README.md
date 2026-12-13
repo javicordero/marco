@@ -2,7 +2,7 @@
 
 <p align="center"><strong>Open the screenshot. Read the small print. Move to the next one.</strong></p>
 
-Marco is a local PNG, JPEG and WebP viewer for Linux. It opens Capturador screenshots and other pictures without importing them into a library.
+Marco is a local PNG, APNG, JPEG, WebP, GIF, BMP, TIFF, ICO and Netpbm viewer for Linux. It opens Capturador screenshots and other pictures without importing them into a library. It displays a still image for animations and the first page of TIFF files.
 
 <p align="center">
   <a href="docs/packaging.md"><img alt="Tested on Arch Linux" src="https://img.shields.io/badge/Linux-Arch-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=linux&amp;logoColor=91BBFF"></a>
@@ -43,12 +43,12 @@ bash scripts/install.sh
 desktop-file-validate "${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.javicordero.marco.desktop"
 ~/.local/bin/marco docs/assets/desktop-en.png
 Verify the picture fits and the title says desktop-en.png. Close the test
-window. No sudo or overwriting explicit MIME preferences. Report any missing dependency.
+window. No sudo. Verify Marco is the default viewer. Report any missing dependency.
 ```
 
 ## Manual installation
 
-You'll need Git, stable Rust and Cargo, a C/C++ toolchain, pkgconf, Bash, Python 3, desktop-file-utils, Wayland, libxkbcommon, graphics drivers and a working file chooser portal. [Linux requirements and paths](docs/packaging.md).
+You'll need Git, stable Rust and Cargo, a C/C++ toolchain, pkgconf, Bash, Python 3, desktop-file-utils, xdg-utils, Wayland, libxkbcommon, graphics drivers and a working file chooser portal. [Linux requirements and paths](docs/packaging.md).
 
 ```sh
 git clone --branch main https://github.com/javicordero/marco.git
@@ -60,7 +60,7 @@ desktop-file-validate "${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.gith
 ~/.local/bin/marco docs/assets/desktop-en.png
 ```
 
-The installer writes `~/.local/bin/marco` and a user desktop entry for **Open With**. Marco registers for PNG, JPEG and WebP. In KDE, select it under **System Settings → Default Applications → Image Viewer**. To install and select it for all three formats, use `bash scripts/install.sh --default` (requires `xdg-utils`). Repeat the build and installation to update. To remove both and refresh the MIME cache, run `bash scripts/install.sh uninstall`. Your pictures are kept.
+The installer writes `~/.local/bin/marco` and a user desktop entry for **Open With**. Installation sets Marco as the default viewer for supported formats, replacing existing choices. Use `bash scripts/install.sh --register` to register it without overriding explicit preferences. Repeat the build and installation to update. To remove both and refresh the MIME cache, run `bash scripts/install.sh uninstall`. Your pictures are kept.
 
 ## First picture
 
