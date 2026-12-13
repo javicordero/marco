@@ -10,8 +10,8 @@ aplicación; la documentación común del proyecto está en la guía compartida.
 - El relevo entre sesiones es [docs/inicio.md](docs/inicio.md): encargo,
   criterios de aceptación, referencias y estado real.
 - Sigue las instrucciones de la guía compartida para las aplicaciones Rust +
-  Rune. La revisión de Rune, las dependencias y la arquitectura se fijan en la
-  fase 2.
+  Rune. Consulta `docs/decisiones.md`, `docs/pruebas.md` y `docs/rendimiento.md`
+  antes de cambiar el pin, la carga o los protocolos.
 - Mantén los commits de la aplicación separados de los de la guía compartida.
   Actualiza solo la ficha de Marco en `../rune-desktop-guidelines/paletas/`
   cuando exista y cambie la identidad visual o el repositorio.

@@ -1,8 +1,9 @@
 # Marco — inicio
 
-Documento de relevo de la fase 1. Recoge el encargo, los criterios de aceptación,
-la investigación y el estado real. Las decisiones de implementación se toman en
-la fase 2.
+Relevo actualizado tras la fase 2. El encargo y la tabla de aceptación son la
+referencia funcional; las propuestas y dudas de fase 1 se conservan como
+contexto. Véanse [decisiones](decisiones.md), [pruebas](pruebas.md),
+[mediciones](rendimiento.md) e [instalación](packaging.md).
 
 ## 1. Encargo
 
@@ -12,9 +13,9 @@ la fase 2.
   Capturador, sin depender de otra aplicación.
 - **Plataformas:** Linux. El equipo de referencia usa KDE Plasma con Wayland; X11
   está por confirmar.
-- **Identificador web:** no existe todavía. Propuesta: `marco` (#008), pendiente
-  de registrar en `../rune-desktop-guidelines/estado-proyectos.md`.
-- **Estado:** fase 1 completada; binario mínimo sin interfaz ni dependencias.
+- **Identificador web:** `marco` (#008), reservado. Ficha en la guía común.
+- **Estado:** visor 0.1.0 funcional en Linux Wayland, revisión de Rune
+  `a32440d`. Implementados los doce flujos; ver los límites de las pruebas.
 
 ### Requisitos del usuario
 
@@ -143,7 +144,7 @@ imágenes no confiables; añade procesos y empaquetado.
 - **Memoria:** límite por imagen y política al abrir otra; comparar con el
   presupuesto de Capturador.
 
-## 4. Estado
+## 4. Estado histórico al terminar la fase 1
 
 ### Estructura creada
 
@@ -183,7 +184,7 @@ marco/
 
 Commit inicial publicado: `734d110` (`chore: prepare Marco image viewer project`).
 
-### Bloqueos y pendientes
+### Bloqueos y pendientes originales
 
 - Confirmar el nombre definitivo y el alcance de las funciones obligatorias.
 - Elegir la revisión de Rune y verificar que compila y abre una ventana en el
@@ -191,3 +192,18 @@ Commit inicial publicado: `734d110` (`chore: prepare Marco image viewer project`
 - Decidir formatos, licencia, interfaz y paleta.
 - Crear la ficha en `paletas/` y solicitar el icono oficial cuando exista
   identidad visual.
+
+## 5. Relevo tras la fase 2
+
+- Ejecutable: `cargo build --locked --release`, instalación con
+  `bash scripts/install.sh`. Ver ambos README.
+- Primera versión: PNG, JPEG y WebP fijos; abre, ajusta, amplía y recorre la
+  carpeta sin miniaturas. Una ventana por ejecución, sin cambiar aplicaciones
+  predeterminadas ni guardar la sesión. Sin conversión ICC, aislamiento ni
+  animación. Nombre y licencia de distribución pendientes de confirmación.
+- Pruebas y límites: [matriz de aceptación](pruebas.md). Falta la comprobación
+  humana en Plasma desbloqueada, con una captura nueva y periféricos físicos.
+- Web: dar de alta `marco` (#008) en ambas traducciones, publicar el icono
+  y activar las series del catálogo. Después importar el PNG oficial en la
+  aplicación, lanzador y cabecera de ambos README y regenerar los mapas.
+- Mantener privado `javicordero/marco`. No enlazarlo desde el sitio público.

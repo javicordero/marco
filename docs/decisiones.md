@@ -1,0 +1,45 @@
+# Marco 0.1 · decisiones y evidencias
+
+Las [referencias de fase 1](inicio.md#3-referencias) se contrastaron con el
+código de qView, Loupe, swayimg y Capturador. No se reutiliza el código de los
+visores. Alcance: una ventana por lanzamiento, ver y recorrer imágenes locales.
+Marco es provisional, el repositorio sigue privado. No se asigna una licencia
+de distribución sin confirmación del titular.
+
+## De la ruta al último dibujo
+
+1. El primer argumento `OsString`, el portal (`Tx::open_file`) y el primer
+   archivo de un lote soltado convergen en `State::open`. Solo se convierte el
+   nombre a texto para presentarlo. `App::args([])` reserva los argumentos para
+   la aplicación. La CLI acepta un separador `--`.
+2. El estado de la UI posee una imagen visible y su ruta, el cursor de navegación,
+   la cámara, la operación activa y como máximo una petición pendiente. La ruta
+   fallida puede ser distinta del título de la imagen que se conserva. El pie
+   muestra el fallo y el nombre; deja el puntero encima para leer textos largos.
+3. Como en qView, la E/S y el códec se ejecutan en otro hilo. `AppHandle::update`
+   despierta a Rune una vez. Al recibir otra apertura durante la carga, se sustituye
+   la pendiente; al volver, el primer resultado se destruye **antes** de lanzar
+   el último. El códec en curso no se interrumpe. Las repeticiones de flecha en
+   vuelo se agrupan, no hay una cola de saltos. Cerrar la única ventana termina
+   el proceso sin esperar la lectura ni modificar el original. No hay sondeo.
+4. Una carga correcta sustituye la imagen, cambia el título y restablece el
+   ajuste. `image` decodifica el formato detectado por contenido y aplica EXIF
+   antes de obtener RGBA8. `Pixels::from_rgba` adquiere el vector. El árbol
+   conserva un handle, no otra copia de la imagen por evento. El controlador y
+   Rune pueden retener una textura anterior hasta terminar el frame.
+5. Con la rueda se actualizan escala y desplazamiento, conservando el punto que
+   señala el ratón. `origin` centra la imagen y suma el desplazamiento. Un zoom
+   de 1 divide las dimensiones físicas por `Env::scale` para obtener puntos de
+   ventana. El arrastre usa el desplazamiento inicial más el recorrido acumulado.
+   El lienzo está recortado y separado de la barra. La rueda no vuelve a decodificar.
+
+## Elecciones
+
+| Problema y fuente | Decisión, motivo y comprobación |
+|---|---|
+| API inestable de Rune | Mismo pin que Capturador, `a32440d3cf787e90bb9eafcf6618ea1b67eadfac`, y nueve parches de su [manifiesto](https://github.com/anomalyco/rune/blob/a32440d3cf787e90bb9eafcf6618ea1b67eadfac/Cargo.toml). Contraste con `examples/drop-files`, `crates/rune/src/{file_dialog,app/observability}.rs` y `crates/rune-image/src/pixels.rs`. Verificar con `cargo tree --locked`, ventana y portal reales. |
+| Archivos incompletos y memoria · Capturador `png.rs`, `image_budget.rs` | Firma y decodificación con `image`, comprobación del bloque IEND final y búsqueda de EOI en los últimos 4096 bytes de JPEG. Esto puede rechazar archivos con datos añadidos y no garantiza detectar toda corrupción. Máximo 8192 por eje, 256 MiB de archivo y de datos decodificados, límites del códec aparte. No es un tope de RSS: una imagen anterior, orientación, temporales, subida y GPU pueden coexistir. Pruebas de truncado, texto y 48 MP. |
+| Fluidez · Loupe y qView | Imagen completa hasta el límite, sin caché de vecinos ni teselas. Para 48 MP el coste de copiar RGBA sí se observó; se eliminó con `into_rgba8`. Ver [mediciones](rendimiento.md). Considerar teselas para tamaños mayores o si la subida bloquea el dibujo. No hay aislamiento de códec ni gestión ICC; se presupone sRGB. WebP y PNG animados: sin reproducción. |
+| Zoom · Loupe y swayimg | Píxeles físicos al 100 %, ajuste limitado, filtro lineal de Rune y zoom del 0,5 al 3200 %. El fondo gris permite ver transparencias en ambos temas. Verificar anclaje, arrastre y escalas 1, 1,25 y 2. |
+| Carpeta cambiante | Cada flecha busca el vecino en una pasada, sin ordenar ni guardar la carpeta. Números por longitud y dígitos, letras ASCII sin distinguir mayúsculas y desempate por nombre original. Solo extensiones declaradas, archivos regulares; un PNG corrupto con esa extensión se puede visitar y saltar. Prueba de eliminación entre dos consultas. |
+| Coherencia · Capturador `panel_theme.rs` y guía de interfaz | Barra compacta con acción principal, tema efectivo de Rune, foco de 2 puntos y colores sRGB convertidos por `rune::color::hex`. Botones, etiquetas accesibles, ayudas y mensajes ES/EN. Cambios durante la sesión, sin persistencia. Pruebas de contraste y ventana estrecha. |
