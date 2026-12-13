@@ -20,6 +20,7 @@ EOF
 printf '%q ' "$@" >>"$work/session"
 chmod +x "$work/session"
 unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
+export HOST_BUS="$DBUS_SESSION_BUS_ADDRESS"
 export HOST_RUNTIME="$XDG_RUNTIME_DIR"
 export XDG_RUNTIME_DIR="$work"
 WLR_BACKENDS=headless WLR_RENDERER=${WLR_RENDERER:-gles2} WLR_LIBINPUT_NO_DEVICES=1 sway -c "$work/config"
