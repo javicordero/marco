@@ -57,9 +57,9 @@ impl State {
         }
     }
     fn status(&self) -> String {
-        let file = self.cursor.as_deref().map(name).unwrap_or_default();
+        let file = || self.cursor.as_deref().map(name).unwrap_or_default();
         if self.busy {
-            return format!("{}  {}", self.tr("Cargando…", "Loading…"), file);
+            return format!("{}  {}", self.tr("Cargando…", "Loading…"), file());
         }
         if let Some(error) = &self.failure {
             let reason = match error {
@@ -78,7 +78,7 @@ impl State {
                         .into();
                 }
             };
-            return format!("{reason} · {file}");
+            return format!("{reason} · {}", file());
         }
         if let Some((path, _)) = &self.picture {
             return name(path);
@@ -189,7 +189,11 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         ))
         .child(button(
             "fit",
-            if compact { "0" } else { s.tr("Ajustar", "Fit") },
+            if compact {
+                "↔"
+            } else {
+                s.tr("Ajustar", "Fit")
+            },
             s.tr("Ajustar · 0", "Fit · 0"),
             Action::Fit,
         ))
@@ -226,19 +230,23 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             dpi,
             image: [x as f32, y as f32],
         };
-        let scale = vp.ratio(s.camera);
-        let [left, top] = vp.origin(s.camera);
+        let mut camera = s.camera;
+        vp.limit(&mut camera);
+        let scale = vp.ratio(camera);
+        let [left, top] = vp.origin(camera);
         let width = x as f32 * scale / dpi;
         let height = y as f32 * scale / dpi;
         info = format!("{x} × {y}   ·   {:.0}%", scale * 100.);
         canvas = canvas
             .child(
-                el().absolute(left, top)
+                el().key("image")
+                    .absolute(left, top)
                     .size(width, height)
                     .fill(rune::color::hex("#8A919B").unwrap())
                     .pixels(pixels),
             )
             .on_wheel(move |s: &mut State, e, _| {
+                vp.limit(&mut s.camera);
                 vp.magnify(
                     &mut s.camera,
                     [e.x, e.y],
@@ -248,7 +256,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             })
             .on_drag(move |s: &mut State, d, _| {
                 if d.phase == Phase::Down {
-                    d.set_data_xy(s.camera.offset)
+                    d.set_data_xy(camera.offset)
                 } else {
                     let [a, b] = d.data_xy();
                     s.camera.offset = [a + d.dx, b + d.dy];
@@ -309,4 +317,29 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                 s.open(file.clone())
             }
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn contrast() {
+        fn ratio(a: Color, b: Color) -> f32 {
+            let (a, b) = (a.luminance(), b.luminance());
+            (a.max(b) + 0.05) / (a.min(b) + 0.05)
+        }
+        for dark in [true, false] {
+            let [bg, surface, ink, accent, hover] = palette(dark);
+            for (fg, bg) in [
+                (ink, bg),
+                (ink, surface),
+                (ink, hover),
+                (accent, bg),
+                (accent, surface),
+            ] {
+                assert!(ratio(fg, bg) >= 4.5)
+            }
+            assert!(ratio(accent, hover) >= 3.);
+        }
+    }
 }

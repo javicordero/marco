@@ -63,7 +63,16 @@ pub fn decode(path: &Path) -> Result<Pixels, Failure> {
         if header != *b"\0\0\0\0IEND\xaeB`\x82" {
             return Err(Failure::Damaged);
         }
-    } else if !matches!(format, ImageFormat::Jpeg | ImageFormat::WebP) {
+    } else if format == ImageFormat::Jpeg {
+        // Some decoders return a partial image when the final scan is missing.
+        let mut tail = [0u8; 4096];
+        let count = meta.len().min(tail.len() as u64) as usize;
+        source.seek(SeekFrom::End(-(count as i64)))?;
+        source.read_exact(&mut tail[..count])?;
+        if !tail[..count].windows(2).any(|w| w == [0xff, 0xd9]) {
+            return Err(Failure::Damaged);
+        }
+    } else if format != ImageFormat::WebP {
         return Err(Failure::Unsupported);
     }
     source.rewind()?;
@@ -80,7 +89,7 @@ pub fn decode(path: &Path) -> Result<Pixels, Failure> {
     let orientation = decoder.orientation()?;
     let mut image = DynamicImage::from_decoder(decoder)?;
     image.apply_orientation(orientation);
-    let rgba = image.to_rgba8();
+    let rgba = image.into_rgba8();
     Ok(Pixels::from_rgba(
         rgba.width(),
         rgba.height(),

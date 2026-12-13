@@ -80,11 +80,13 @@ impl State {
     }
     fn finish(&mut self, path: PathBuf, result: Result<Pixels, Failure>, tx: &mut Tx) {
         self.busy = false;
+        // Only one decoder at a time. Never commit a superseded result, even an error.
         if let Some(next) = self.pending.take() {
             drop(result);
             self.request(next);
             return;
         }
+        self.failure = None;
         self.cursor = Some(path.clone());
         match result {
             Ok(pixels) => {

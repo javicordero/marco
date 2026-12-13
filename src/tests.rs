@@ -136,6 +136,9 @@ fn folder_and_decoding() {
     assert_eq!(load::decode(&a).unwrap().rgba()[3], 100);
     assert_eq!(load::decode(&c).unwrap().size(), (3, 2));
     assert_eq!(load::decode(&b).unwrap().size(), (2, 3));
+    let bytes = fs::read(&b).unwrap();
+    fs::write(&b, &bytes[..bytes.len() - 2]).unwrap();
+    assert!(matches!(load::decode(&b), Err(Failure::Damaged)));
     fs::remove_file(&b).unwrap();
     assert_eq!(load::neighbor(&a, true), Ok(c));
     fs::write(&a, &fs::read(&a).unwrap()[..45]).unwrap();

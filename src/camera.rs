@@ -14,10 +14,7 @@ pub struct Viewport {
 impl Viewport {
     pub fn ratio(self, c: Camera) -> f32 {
         c.zoom.unwrap_or_else(|| {
-            (self.area[0] / self.image[0])
-                .min(self.area[1] / self.image[1])
-                .mul_add(self.dpi, 0.)
-                .min(1.)
+            ((self.area[0] / self.image[0]).min(self.area[1] / self.image[1]) * self.dpi).min(1.)
         })
     }
     pub fn origin(self, c: Camera) -> [f32; 2] {
@@ -36,7 +33,8 @@ impl Viewport {
     }
     pub fn limit(self, c: &mut Camera) {
         for i in 0..2 {
-            let bound = (self.area[i] + self.image[i] * self.ratio(*c) / self.dpi) * 0.5 - 1.;
+            let bound =
+                ((self.area[i] + self.image[i] * self.ratio(*c) / self.dpi) * 0.5 - 1.).max(0.);
             c.offset[i] = c.offset[i].clamp(-bound, bound);
         }
     }
