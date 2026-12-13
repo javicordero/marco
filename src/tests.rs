@@ -169,3 +169,30 @@ fn narrow_toolbar_and_languages() {
         assert_ne!(old, rt.state.spanish);
     }
 }
+
+#[test]
+fn jpeg_pixels_match_reference_including_gray_and_odd_sizes() {
+    for (width, height) in [(1, 1), (15, 17), (33, 29), (192, 101)] {
+        let color = image::RgbImage::from_fn(width, height, |x, y| {
+            image::Rgb([(x * 21) as u8, (y * 37) as u8, (x ^ y) as u8])
+        });
+        let color = image::DynamicImage::ImageRgb8(color);
+        for picture in [color.grayscale(), color] {
+            let mut output = std::io::Cursor::new(Vec::new());
+            picture
+                .write_to(&mut output, image::ImageFormat::Jpeg)
+                .unwrap();
+            let bytes = output.into_inner();
+            let expected = image::load_from_memory(&bytes).unwrap().into_rgba8();
+            let pixels = load::jpeg(&bytes).unwrap();
+            assert_eq!(pixels.size(), (width, height));
+            let actual = pixels.rgba();
+            assert_eq!(actual.len(), expected.len());
+            assert!(
+                actual == expected.into_raw(),
+                "JPEG mismatch {width}x{height}: {:?}",
+                picture.color()
+            );
+        }
+    }
+}

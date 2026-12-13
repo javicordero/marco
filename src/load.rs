@@ -7,6 +7,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
+const MAX_BYTES: u64 = 256 << 20;
+const MAX_SIDE: u32 = 8192;
+
 pub const EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "webp"];
 
 #[derive(Debug, PartialEq)]
@@ -46,7 +49,7 @@ pub fn decode(path: &Path) -> Result<Pixels, Failure> {
     if !meta.is_file() {
         return Err(Failure::Unsupported);
     }
-    if meta.len() > 256 << 20 {
+    if meta.len() > MAX_BYTES {
         return Err(Failure::Large);
     }
     let mut source = BufReader::new(fs::File::open(path)?);
@@ -64,37 +67,84 @@ pub fn decode(path: &Path) -> Result<Pixels, Failure> {
             return Err(Failure::Damaged);
         }
     } else if format == ImageFormat::Jpeg {
-        // Some decoders return a partial image when the final scan is missing.
-        let mut tail = [0u8; 4096];
-        let count = meta.len().min(tail.len() as u64) as usize;
-        source.seek(SeekFrom::End(-(count as i64)))?;
-        source.read_exact(&mut tail[..count])?;
-        if !tail[..count].windows(2).any(|w| w == [0xff, 0xd9]) {
-            return Err(Failure::Damaged);
+        source.rewind()?;
+        let mut bytes = Vec::with_capacity(meta.len() as usize);
+        source.take(MAX_BYTES + 1).read_to_end(&mut bytes)?;
+        if bytes.len() as u64 > MAX_BYTES {
+            return Err(Failure::Large);
         }
+        return jpeg(&bytes);
     } else if format != ImageFormat::WebP {
         return Err(Failure::Unsupported);
     }
     source.rewind()?;
+    decode_image(source, format)
+}
+
+// Ask image's JPEG backend for the final texture format directly. This avoids
+// keeping an RGB frame alive alongside the RGBA frame (144 MB for 48 MP).
+pub(super) fn jpeg(bytes: &[u8]) -> Result<Pixels, Failure> {
+    use image::metadata::Orientation;
+    use zune_jpeg::{
+        JpegDecoder,
+        zune_core::{bytestream::ZCursor, colorspace::ColorSpace, options::DecoderOptions},
+    };
+
+    // Some decoders accept an incomplete final scan.
+    if !bytes[bytes.len().saturating_sub(4096)..]
+        .windows(2)
+        .any(|w| w == [0xff, 0xd9])
+    {
+        return Err(Failure::Damaged);
+    }
+    let options = DecoderOptions::default()
+        .set_strict_mode(false)
+        .set_max_width(MAX_SIDE as usize)
+        .set_max_height(MAX_SIDE as usize)
+        .jpeg_set_out_colorspace(ColorSpace::RGBA);
+    let mut decoder = JpegDecoder::new_with_options(ZCursor::new(bytes), options);
+    // Keep image's handling of unusual color spaces and dimension-limit errors.
+    if decoder.decode_headers().is_err()
+        || !matches!(
+            decoder.input_colorspace(),
+            Some(ColorSpace::YCbCr | ColorSpace::Luma)
+        )
+    {
+        return decode_image(io::Cursor::new(bytes), ImageFormat::Jpeg);
+    }
+    let (width, height) = decoder.dimensions().ok_or(Failure::Damaged)?;
+    let orientation = decoder
+        .exif()
+        .and_then(|exif| Orientation::from_exif_chunk(exif))
+        .unwrap_or(Orientation::NoTransforms);
+    let data = decoder.decode().map_err(|_| Failure::Damaged)?;
+    let rgba =
+        image::RgbaImage::from_raw(width as u32, height as u32, data).ok_or(Failure::Damaged)?;
+    Ok(oriented_pixels(DynamicImage::ImageRgba8(rgba), orientation))
+}
+
+fn decode_image(source: impl io::BufRead + Seek, format: ImageFormat) -> Result<Pixels, Failure> {
     let mut reader = ImageReader::with_format(source, format);
     let mut limits = Limits::default();
-    limits.max_image_width = Some(8192);
-    limits.max_image_height = Some(8192);
-    limits.max_alloc = Some(256 << 20);
+    limits.max_image_width = Some(MAX_SIDE);
+    limits.max_image_height = Some(MAX_SIDE);
+    limits.max_alloc = Some(MAX_BYTES);
     reader.limits(limits);
     let mut decoder = reader.into_decoder()?;
-    if decoder.total_bytes() > 256 << 20 {
+    if decoder.total_bytes() > MAX_BYTES {
         return Err(Failure::Large);
     }
     let orientation = decoder.orientation()?;
-    let mut image = DynamicImage::from_decoder(decoder)?;
+    Ok(oriented_pixels(
+        DynamicImage::from_decoder(decoder)?,
+        orientation,
+    ))
+}
+
+fn oriented_pixels(mut image: DynamicImage, orientation: image::metadata::Orientation) -> Pixels {
     image.apply_orientation(orientation);
     let rgba = image.into_rgba8();
-    Ok(Pixels::from_rgba(
-        rgba.width(),
-        rgba.height(),
-        rgba.into_raw(),
-    ))
+    Pixels::from_rgba(rgba.width(), rgba.height(), rgba.into_raw())
 }
 
 // Compare digit runs without parsing an unbounded number into an integer.

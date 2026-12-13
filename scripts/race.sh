@@ -9,9 +9,9 @@ cp target/fixtures/3840x2160.png "$dir/2.png"
 # become 1.jpg once the second request arrives.
 for action in next close; do
     if [[ $action == next ]]; then
-        wtype -s 90 -k Right -s 900 -M ctrl -k q -m ctrl -s 100 &
+        wtype -s 45 -k Right -s 900 -M ctrl -k q -m ctrl -s 100 &
     else
-        wtype -s 90 -M ctrl -k w -m ctrl -s 100 &
+        wtype -s 45 -M ctrl -k w -m ctrl -s 100 &
     fi
     keys=$!
     WAYLAND_DEBUG=client MARCO_TRACE=1 timeout 4 target/release/marco "$dir/1.jpg" 2>"$dir/$action.log"

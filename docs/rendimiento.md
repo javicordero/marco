@@ -103,3 +103,31 @@ entre `ffedafc` y `de22f4b`, antes de añadir la comprobación de fin de JPEG
 y el ajuste de mensajes. Para repetir el mismo cambio aislado, comparar
 `ffedafc` con ese mismo código cambiando solo `image.to_rgba8()` por
 `image.into_rgba8()`. La serie de 90 s no utiliza ese binario intermedio.
+
+## Optimización posterior · JPEG directo a RGBA
+
+Comparación con `c7e9943` (`target/pre-jpeg`). Se utiliza el mismo
+`zune-jpeg` 0.5.15 ya incluido por `image`, solicitando RGBA al decodificar
+YCbCr y escala de grises. Se evita crear el fotograma RGB intermedio
+(144 MB decimales para 48 MP). Se mantiene EXIF y se delegan los demás
+espacios de color a `image`. Pruebas de igualdad de píxeles en tamaños impares,
+gris y color, y captura Wayland idéntica en la prueba de 48 MP.
+
+Mismo método A/B de 1 s descrito arriba, seis procesos por combinación,
+alternando orden y descartando el primer par. [Datos](medidas/jpeg.jsonl).
+
+```sh
+bash scripts/virtual.sh python scripts/measure.py --seconds 1 --runs 6 \
+  --baseline target/pre-jpeg target/fixtures/{3840x2160.jpg,8000x6000.jpg}
+```
+
+| JPEG | Presentación (ms) | Pico RSS (MiB) | CPU en 1 s (ms) |
+|---|---:|---:|---:|
+| 3840 × 2160 | 80,0 → 76,9 | 91,6 → 78,8 | 90,8 → 79,4 |
+| 8000 × 6000 | 208,3 → 134,0 | 367,0 → 231,4 | 268,0 → 191,4 |
+
+Para 48 MP, rangos de presentación 202,4–220,8 y 127,7–141,2 ms.
+En 4K se solapan (72,0–85,7 y 74,9–88,2 ms); no se atribuye una mejora
+clara de latencia a esa resolución. La reducción corresponde al pico del
+proceso, no a la memoria en reposo ni al pico del grupo de control.
+La serie histórica de 90 s corresponde a la versión previa.
