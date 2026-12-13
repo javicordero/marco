@@ -1,0 +1,27 @@
+# Instrucciones para agentes
+
+Marco (nombre provisional) es un visor de imágenes local para Linux. Abre
+capturas de Capturador y otras imágenes del equipo. Este repositorio contiene la
+aplicación; la documentación común del proyecto está en la guía compartida.
+
+- Antes de editar, comprueba `git status --short --branch`. Si hay remoto y el
+  árbol está limpio, sincroniza con `git pull --ff-only`. Respeta los cambios de
+  otros agentes.
+- El relevo entre sesiones es [docs/inicio.md](docs/inicio.md): encargo,
+  criterios de aceptación, referencias y estado real.
+- Sigue las instrucciones de la guía compartida para las aplicaciones Rust +
+  Rune. La revisión de Rune, las dependencias y la arquitectura se fijan en la
+  fase 2.
+- Mantén los commits de la aplicación separados de los de la guía compartida.
+  Actualiza solo la ficha de Marco en `../rune-desktop-guidelines/paletas/`
+  cuando exista y cambie la identidad visual o el repositorio.
+
+## Uso desde otro proyecto
+
+> Consulta `../rune-desktop-guidelines/README.md` y
+> `../rune-desktop-guidelines/AGENTS.md`. Si desarrollas una aplicación Rust +
+> Rune, sigue `../rune-desktop-guidelines/PROMPT.md`. Si cambias el nombre, el
+> repositorio, su visibilidad o la identidad visual, actualiza solo la ficha de
+> tu aplicación en `../rune-desktop-guidelines/paletas/`. Para publicar desde la
+> web o importar desde una aplicación, sigue
+> `../rune-desktop-guidelines/iconos/README.md`.
