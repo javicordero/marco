@@ -1,0 +1,168 @@
+use super::*;
+use rune::{Env, Key, KeyEvent, Runtime, WheelEvent};
+use std::fs;
+
+fn runtime() -> Runtime<State> {
+    let mut rt = Runtime::new(
+        State::default(),
+        ui::view,
+        (360., 320.),
+        Env::new(true, 1.25),
+    );
+    rt.frame(0.);
+    rt
+}
+
+#[test]
+fn fit_real_size_anchor_and_drag() {
+    let vp = camera::Viewport {
+        area: [360., 234.],
+        dpi: 1.25,
+        image: [300., 200.],
+    };
+    let mut camera = Camera::default();
+    assert_eq!(vp.ratio(camera), 1.);
+    let vp = camera::Viewport {
+        image: [600., 400.],
+        ..vp
+    };
+    assert_eq!(vp.ratio(camera), 0.73125);
+    let point = [15., 20.];
+    let before = vp.origin(camera);
+    vp.magnify(&mut camera, point, 1.8);
+    for (i, p) in point.iter().enumerate() {
+        assert!(((p - before[i]) * 1.8 - (p - vp.origin(camera)[i])).abs() < 0.001)
+    }
+    let mut rt = runtime();
+    rt.update(|s, tx| {
+        s.finish(
+            "demo.png".into(),
+            Ok(Pixels::from_rgba(600, 400, vec![255; 960000])),
+            tx,
+        )
+    });
+    rt.frame(0.1);
+    rt.wheel_event(WheelEvent::new(0., 120.).at(15., 72.));
+    rt.frame(0.2);
+    assert!(rt.state.camera.zoom.unwrap() > 1.);
+    let offset = rt.state.camera.offset;
+    rt.pointer_down(110., 110.);
+    rt.pointer_move(130., 140.);
+    rt.pointer_up(130., 140.);
+    rt.frame(0.3);
+    assert_eq!(rt.state.camera.offset, [offset[0] + 20., offset[1] + 30.]);
+    for (n, zoom) in [("1", Some(1.)), ("0", None)] {
+        rt.update(|s, tx| {
+            assert!(ui::key(
+                s,
+                &KeyEvent {
+                    key: Key::Text(n.into()),
+                    mods: Default::default()
+                },
+                tx
+            ))
+        });
+        assert_eq!(rt.state.camera.zoom, zoom);
+    }
+}
+
+#[test]
+fn dialog_focus_drop_and_last_request() {
+    let mut rt = runtime();
+    let press = |key| KeyEvent {
+        key,
+        mods: Default::default(),
+    };
+    rt.key(press(Key::Tab));
+    rt.frame(0.1);
+    assert_eq!(rt.presented_focus_key(), Some("open"));
+    rt.key(press(Key::Text(" ".into())));
+    rt.frame(0.2);
+    assert!(rt.file_dialog().is_some());
+    rt.resolve_file_dialog(None).unwrap();
+    rt.frame(0.3);
+    assert_eq!(rt.presented_focus_key(), Some("open"));
+    rt.update(|s, tx| assert!(ui::key(s, &press(Key::Command('o')), tx)));
+    rt.frame(0.4);
+    rt.resolve_file_dialog(Some("/a.jpg".into())).unwrap();
+    rt.frame(0.5);
+    assert_eq!(rt.state.pending.as_ref().unwrap().path, Path::new("/a.jpg"));
+    rt.state.busy = true;
+    rt.drop_files(vec!["/b.png".into()], Some((100., 100.)));
+    rt.frame(0.6);
+    rt.update(|s, tx| s.finish("/a.jpg".into(), Ok(Pixels::new()), tx));
+    assert!(rt.state.picture.is_none());
+    assert_eq!(rt.state.pending.as_ref().unwrap().path, Path::new("/b.png"));
+}
+
+#[test]
+fn failures_preserve_picture_and_navigation() {
+    let mut rt = runtime();
+    rt.update(|s, tx| s.finish("good".into(), Ok(Pixels::new()), tx));
+    for why in [Failure::Damaged, Failure::Permission, Failure::Unsupported] {
+        rt.update(|s, tx| s.finish("bad".into(), Err(why), tx));
+        assert_eq!(rt.state.picture.as_ref().unwrap().0, Path::new("good"));
+        assert!(rt.state.failure.is_some());
+        rt.state.navigate(true);
+        assert_eq!(rt.state.pending.take().unwrap().path, Path::new("bad"));
+    }
+    rt.update(|s, tx| s.finish("again".into(), Ok(Pixels::new()), tx));
+    assert_eq!(rt.state.picture.unwrap().0, Path::new("again"));
+}
+
+#[test]
+fn folder_and_decoding() {
+    let dir = std::env::temp_dir().join(format!("marco-test-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let a = dir.join("a2.png");
+    let b = dir.join("A10.JPG");
+    let c = dir.join("a100.webp");
+    let image = image::RgbaImage::from_pixel(3, 2, image::Rgba([1, 2, 3, 100]));
+    image.save(&a).unwrap();
+    image.save(&c).unwrap();
+    image::DynamicImage::ImageRgba8(image)
+        .to_rgb8()
+        .save(&b)
+        .unwrap();
+    // JPEG APP1 Exif: little-endian IFD0, orientation = 6.
+    let mut jpg = fs::read(&b).unwrap();
+    jpg.splice(2..2,*b"\xff\xe1\x00\x22Exif\0\0II\x2a\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0");
+    fs::write(&b, jpg).unwrap();
+    fs::write(dir.join("a4.txt"), "text").unwrap();
+    assert_eq!(load::neighbor(&a, true), Ok(b.clone()));
+    assert_eq!(load::neighbor(&c, false), Ok(b.clone()));
+    assert_eq!(load::neighbor(&a, false), Err(Failure::End));
+    assert_eq!(load::neighbor(&c, true), Err(Failure::End));
+    assert_eq!(load::decode(&a).unwrap().rgba()[3], 100);
+    assert_eq!(load::decode(&c).unwrap().size(), (3, 2));
+    assert_eq!(load::decode(&b).unwrap().size(), (2, 3));
+    fs::remove_file(&b).unwrap();
+    assert_eq!(load::neighbor(&a, true), Ok(c));
+    fs::write(&a, &fs::read(&a).unwrap()[..45]).unwrap();
+    assert!(matches!(load::decode(&a), Err(Failure::Damaged)));
+    fs::write(&a, "text").unwrap();
+    assert!(matches!(load::decode(&a), Err(Failure::Unsupported)));
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn narrow_toolbar_and_languages() {
+    let mut rt = runtime();
+    for scale in [1., 1.25, 2.] {
+        rt.set_viewport((360., 320.), scale);
+        rt.frame(1.);
+        for key in [
+            "open", "prev", "next", "fit", "actual", "full", "theme", "lang",
+        ] {
+            let ([x, y, w, h], _) = rt.presented(key).unwrap();
+            assert!(
+                x >= 0. && x + w <= 360. && y >= 0. && y + h <= 52.,
+                "{key} {x} {y} {w} {h}"
+            );
+        }
+        let old = rt.state.spanish;
+        rt.click("lang");
+        rt.frame(1.1);
+        assert_ne!(old, rt.state.spanish);
+    }
+}

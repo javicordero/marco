@@ -1,0 +1,312 @@
+use crate::{Camera, Failure, State, camera::Viewport, load, name};
+use rune::{Color, Cx, El, FileDialogOptions, Key, KeyEvent, Phase, Tx, col, el, row, text};
+
+#[derive(Clone, Copy)]
+enum Action {
+    Open,
+    Previous,
+    Next,
+    Fit,
+    Actual,
+    Theme,
+    Full,
+    Language,
+}
+
+impl State {
+    fn tr(&self, es: &'static str, en: &'static str) -> &'static str {
+        if self.spanish { es } else { en }
+    }
+    fn act(&mut self, a: Action, tx: &mut Tx) {
+        match a {
+            Action::Open => {
+                let mut options = FileDialogOptions::new()
+                    .filter(self.tr("Imágenes", "Images"), load::EXTENSIONS);
+                options.title = self.tr("Abrir imagen", "Open image").into();
+                let focus = tx.focused().map(str::to_owned);
+                let ring = tx.focus_visible();
+                tx.open_file(options, move |s: &mut State, result, tx| {
+                    if let Some(key) = focus {
+                        tx.focus(key, ring)
+                    }
+                    match result {
+                        Ok(Some(path)) => s.open(path),
+                        Ok(None) => (),
+                        Err(_) => s.failure = Some(Failure::Dialog),
+                    }
+                });
+            }
+            Action::Previous => self.navigate(false),
+            Action::Next => self.navigate(true),
+            Action::Fit => self.camera = Camera::default(),
+            Action::Actual => {
+                self.camera = Camera {
+                    zoom: Some(1.),
+                    offset: [0.; 2],
+                }
+            }
+            Action::Full => tx.toggle_full_screen(),
+            Action::Language => self.spanish = !self.spanish,
+            Action::Theme => {
+                self.dark = match self.dark {
+                    None => Some(true),
+                    Some(true) => Some(false),
+                    Some(false) => None,
+                }
+            }
+        }
+    }
+    fn status(&self) -> String {
+        let file = self.cursor.as_deref().map(name).unwrap_or_default();
+        if self.busy {
+            return format!("{}  {}", self.tr("Cargando…", "Loading…"), file);
+        }
+        if let Some(error) = &self.failure {
+            let reason = match error {
+                Failure::Permission => self.tr("Sin permiso de lectura", "Permission denied"),
+                Failure::Missing => self.tr("No se encuentra el archivo", "File not found"),
+                Failure::Unsupported => self.tr("Formato no admitido", "Unsupported format"),
+                Failure::Damaged => {
+                    self.tr("Imagen dañada o incompleta", "Damaged or incomplete image")
+                }
+                Failure::Large => self.tr("Imagen demasiado grande", "Image too large"),
+                Failure::Read => self.tr("Error de lectura", "Read error"),
+                Failure::End => self.tr("No hay más imágenes", "No more images"),
+                Failure::Dialog => {
+                    return self
+                        .tr("No se pudo abrir el diálogo", "Could not open dialog")
+                        .into();
+                }
+            };
+            return format!("{reason} · {file}");
+        }
+        if let Some((path, _)) = &self.picture {
+            return name(path);
+        }
+        self.tr("Ctrl+O para abrir una imagen", "Ctrl+O to open an image")
+            .into()
+    }
+}
+
+pub fn key(s: &mut State, e: &KeyEvent, tx: &mut Tx) -> bool {
+    let action = match &e.key {
+        Key::Command('o') => Action::Open,
+        Key::Command('q' | 'w') => {
+            tx.quit();
+            return true;
+        }
+        Key::Left => Action::Previous,
+        Key::Right => Action::Next,
+        Key::Text(t) if t == "1" => Action::Actual,
+        Key::Text(t) if t == "0" => Action::Fit,
+        Key::Function(11) => Action::Full,
+        Key::Escape => {
+            tx.set_full_screen(false);
+            return true;
+        }
+        _ => return false,
+    };
+    s.act(action, tx);
+    true
+}
+
+fn palette(dark: bool) -> [Color; 5] {
+    if dark {
+        ["#161B26", "#232C3C", "#EFF5FF", "#91BBFF", "#334867"]
+    } else {
+        ["#E8EEF7", "#FFFFFF", "#162338", "#164D9D", "#D6E6FF"]
+    }
+    .map(|code| rune::color::hex(code).unwrap())
+}
+
+pub fn view(s: &State, cx: &mut Cx<State>) -> El {
+    let (w, h) = cx.window_size();
+    let dpi = cx.env().scale;
+    let [bg, surface, ink, accent, hover] = palette(s.dark.unwrap_or(cx.system_dark()));
+    let compact = w < 620.;
+    let button = |id: &'static str, caption: &str, label: &str, action: Action| {
+        let primary = matches!(action, Action::Open);
+        let width = if compact {
+            match action {
+                Action::Open => 52.,
+                Action::Actual => 50.,
+                _ => 34.,
+            }
+        } else {
+            match action {
+                Action::Previous | Action::Next | Action::Language => 40.,
+                _ => 80.,
+            }
+        };
+        el().key(id)
+            .size(width, 32.)
+            .center()
+            .radius(8.)
+            .role("button")
+            .label(label)
+            .help(label)
+            .focusable(true)
+            .focus_ring(2., 2., accent)
+            .fill(if primary { accent } else { surface })
+            .hover_fill(if primary { ink } else { hover })
+            .press_fill(if primary { ink } else { hover })
+            .child(
+                text(caption)
+                    .font(rune::TextStyle::new(13., 500.))
+                    .color(if primary { surface } else { ink }),
+            )
+            .on_press_tx(move |s: &mut State, tx| s.act(action, tx))
+    };
+    let open = s.tr("Abrir", "Open");
+    let theme = match s.dark {
+        None => s.tr("Sistema", "System"),
+        Some(true) => s.tr("Oscuro", "Dark"),
+        Some(false) => s.tr("Claro", "Light"),
+    };
+    let bar = row()
+        .size(w, 52.)
+        .center()
+        .gap(if compact { 5. } else { 8. })
+        .fill(surface)
+        .child(button(
+            "open",
+            open,
+            s.tr("Abrir · Ctrl+O", "Open · Ctrl+O"),
+            Action::Open,
+        ))
+        .child(button(
+            "prev",
+            "←",
+            s.tr("Anterior", "Previous"),
+            Action::Previous,
+        ))
+        .child(button("next", "→", s.tr("Siguiente", "Next"), Action::Next))
+        .child(button(
+            "actual",
+            "100%",
+            s.tr("Tamaño real · 1", "Actual size · 1"),
+            Action::Actual,
+        ))
+        .child(button(
+            "fit",
+            if compact { "0" } else { s.tr("Ajustar", "Fit") },
+            s.tr("Ajustar · 0", "Fit · 0"),
+            Action::Fit,
+        ))
+        .child(button(
+            "full",
+            "F11",
+            s.tr("Pantalla completa", "Full screen"),
+            Action::Full,
+        ))
+        .child(button(
+            "theme",
+            if compact { "◐" } else { theme },
+            theme,
+            Action::Theme,
+        ))
+        .child(button(
+            "lang",
+            s.tr("ES", "EN"),
+            s.tr("Cambiar a inglés", "Switch to Spanish"),
+            Action::Language,
+        ));
+    let area = [w, (h - 86.).max(1.)];
+    let mut canvas = col()
+        .key("canvas")
+        .size(w, area[1])
+        .center()
+        .clip_rounded(0.)
+        .fill(bg);
+    let mut info = String::new();
+    if let Some((_, pixels)) = &s.picture {
+        let (x, y) = pixels.size();
+        let vp = Viewport {
+            area,
+            dpi,
+            image: [x as f32, y as f32],
+        };
+        let scale = vp.ratio(s.camera);
+        let [left, top] = vp.origin(s.camera);
+        let width = x as f32 * scale / dpi;
+        let height = y as f32 * scale / dpi;
+        info = format!("{x} × {y}   ·   {:.0}%", scale * 100.);
+        canvas = canvas
+            .child(
+                el().absolute(left, top)
+                    .size(width, height)
+                    .fill(rune::color::hex("#8A919B").unwrap())
+                    .pixels(pixels),
+            )
+            .on_wheel(move |s: &mut State, e, _| {
+                vp.magnify(
+                    &mut s.camera,
+                    [e.x, e.y],
+                    (e.dy * 0.005).clamp(-1., 1.).exp(),
+                );
+                true
+            })
+            .on_drag(move |s: &mut State, d, _| {
+                if d.phase == Phase::Down {
+                    d.set_data_xy(s.camera.offset)
+                } else {
+                    let [a, b] = d.data_xy();
+                    s.camera.offset = [a + d.dx, b + d.dy];
+                    vp.limit(&mut s.camera);
+                }
+            });
+    } else {
+        canvas = canvas
+            .gap(12.)
+            .child(
+                text("Marco")
+                    .font(rune::TextStyle::new(30., 500.))
+                    .color(ink),
+            )
+            .child(
+                text(s.tr("Arrastra una imagen aquí", "Drop an image here"))
+                    .font(rune::TextStyle::new(16., 500.))
+                    .color(accent),
+            )
+            .child(
+                text("PNG   ·   JPEG   ·   WebP")
+                    .font(rune::TextStyle::new(13., 500.))
+                    .color(ink),
+            );
+    }
+    let status = s.status();
+    let footer = row()
+        .size(w, 34.)
+        .center()
+        .gap(12.)
+        .fill(surface)
+        .child(
+            text(&status)
+                .key("status")
+                .font(rune::TextStyle::new(13., 500.))
+                .color(if s.failure.is_some() { accent } else { ink })
+                .w(w - if compact || info.is_empty() {
+                    28.
+                } else {
+                    200.
+                })
+                .truncate()
+                .help(status),
+        )
+        .child(
+            text(if compact { String::new() } else { info })
+                .font(rune::TextStyle::new(13., 500.))
+                .color(ink),
+        );
+    col()
+        .size(w, h)
+        .fill(bg)
+        .child(bar)
+        .child(canvas)
+        .child(footer)
+        .on_drop_files(|s: &mut State, files, _| {
+            if let Some(file) = files.first() {
+                s.open(file.clone())
+            }
+        })
+}
