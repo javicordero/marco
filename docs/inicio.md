@@ -175,10 +175,13 @@ marco/
 
 | Comando | Resultado |
 |---|---|
-| `cargo check` | Pendiente de ejecutar al cerrar este documento. |
-| `cargo fmt --check` | Pendiente de ejecutar al cerrar este documento. |
-| `git diff --cached --check` | Pendiente antes del commit. |
-| `gh repo view javicordero/marco` | Pendiente tras crear el remoto. |
+| `cargo check` | Correcto, sin avisos. |
+| `cargo fmt --check` | Correcto, sin diferencias. |
+| `git diff --cached --check` | Correcto antes del commit inicial. |
+| `gh repo view javicordero/marco` | Privado, rama por defecto `main`, URL `https://github.com/javicordero/marco`. |
+| `git push -u origin main` | Rama publicada y configurada para seguir `origin/main`. |
+
+Commit inicial publicado: `734d110` (`chore: prepare Marco image viewer project`).
 
 ### Bloqueos y pendientes
 
