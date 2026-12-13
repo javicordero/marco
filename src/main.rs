@@ -6,7 +6,7 @@ mod tests;
 mod ui;
 use camera::Camera;
 use load::Failure;
-use rune::{App, AppHandle, AppSpec, Pixels, Tx};
+use rune::{App, AppHandle, AppSpec, Tx};
 use std::{
     path::{Path, PathBuf},
     time::Instant,
@@ -15,7 +15,8 @@ use std::{
 #[derive(Default)]
 struct State {
     handle: Option<AppHandle<Self>>,
-    picture: Option<(PathBuf, Pixels)>,
+    picture: Option<(PathBuf, load::Frame)>,
+    previous: Option<load::Frame>,
     cursor: Option<PathBuf>,
     camera: Camera,
     busy: bool,
@@ -60,6 +61,7 @@ impl State {
         }
         self.busy = true;
         let handle = self.handle.clone().unwrap();
+        let previous = self.previous.take().filter(|_| request.step.is_some());
         let launch = std::thread::Builder::new()
             .name("marco-loader".into())
             .spawn(move || {
@@ -68,7 +70,7 @@ impl State {
                     if let Some(forward) = request.step {
                         path = load::neighbor(&path, forward)?
                     }
-                    load::decode(&path)
+                    load::read(&path, previous)
                 }))
                 .unwrap_or(Err(Failure::Damaged));
                 handle.update(move |s, tx| s.finish(path, result, tx));
@@ -78,7 +80,7 @@ impl State {
             self.failure = Some(Failure::Read)
         }
     }
-    fn finish(&mut self, path: PathBuf, result: Result<Pixels, Failure>, tx: &mut Tx) {
+    fn finish(&mut self, path: PathBuf, result: Result<load::Frame, Failure>, tx: &mut Tx) {
         self.busy = false;
         // Only one decoder at a time. Never commit a superseded result, even an error.
         if let Some(next) = self.pending.take() {
@@ -89,9 +91,13 @@ impl State {
         self.failure = None;
         self.cursor = Some(path.clone());
         match result {
-            Ok(pixels) => {
+            Ok(frame) => {
                 tx.set_title(format!("{} — Marco", name(&path)));
-                self.picture = Some((path, pixels));
+                self.previous = self
+                    .picture
+                    .replace((path, frame))
+                    .map(|(_, old)| old)
+                    .filter(load::Frame::reusable);
                 self.camera = Camera::default();
                 if let Some(start) = self.trace {
                     eprintln!("ready_us={}", start.elapsed().as_micros());
@@ -171,7 +177,7 @@ fn main() {
                 eprintln!(
                     "draw_us={} image={:?}",
                     start.elapsed().as_micros(),
-                    rt.state.picture.as_ref().map(|(_, p)| p.size())
+                    rt.state.picture.as_ref().map(|(_, p)| p.pixels.size())
                 )
             });
     }

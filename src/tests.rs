@@ -1,5 +1,5 @@
 use super::*;
-use rune::{Env, Key, KeyEvent, Runtime, WheelEvent};
+use rune::{Env, Key, KeyEvent, Pixels, Runtime, WheelEvent};
 use std::fs;
 
 fn runtime() -> Runtime<State> {
@@ -37,7 +37,11 @@ fn fit_real_size_anchor_and_drag() {
     rt.update(|s, tx| {
         s.finish(
             "demo.png".into(),
-            Ok(Pixels::from_rgba(600, 400, vec![255; 960000])),
+            Ok(load::Frame::mock(Pixels::from_rgba(
+                600,
+                400,
+                vec![255; 960000],
+            ))),
             tx,
         )
     });
@@ -90,7 +94,7 @@ fn dialog_focus_drop_and_last_request() {
     rt.state.busy = true;
     rt.drop_files(vec!["/b.png".into()], Some((100., 100.)));
     rt.frame(0.6);
-    rt.update(|s, tx| s.finish("/a.jpg".into(), Ok(Pixels::new()), tx));
+    rt.update(|s, tx| s.finish("/a.jpg".into(), Ok(load::Frame::mock(Pixels::new())), tx));
     assert!(rt.state.picture.is_none());
     assert_eq!(rt.state.pending.as_ref().unwrap().path, Path::new("/b.png"));
 }
@@ -98,7 +102,7 @@ fn dialog_focus_drop_and_last_request() {
 #[test]
 fn failures_preserve_picture_and_navigation() {
     let mut rt = runtime();
-    rt.update(|s, tx| s.finish("good".into(), Ok(Pixels::new()), tx));
+    rt.update(|s, tx| s.finish("good".into(), Ok(load::Frame::mock(Pixels::new())), tx));
     for why in [Failure::Damaged, Failure::Permission, Failure::Unsupported] {
         rt.update(|s, tx| s.finish("bad".into(), Err(why), tx));
         assert_eq!(rt.state.picture.as_ref().unwrap().0, Path::new("good"));
@@ -106,7 +110,7 @@ fn failures_preserve_picture_and_navigation() {
         rt.state.navigate(true);
         assert_eq!(rt.state.pending.take().unwrap().path, Path::new("bad"));
     }
-    rt.update(|s, tx| s.finish("again".into(), Ok(Pixels::new()), tx));
+    rt.update(|s, tx| s.finish("again".into(), Ok(load::Frame::mock(Pixels::new())), tx));
     assert_eq!(rt.state.picture.unwrap().0, Path::new("again"));
 }
 
@@ -222,4 +226,40 @@ fn more_formats_and_rgb_png() {
         previous = path;
     }
     fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn previous_frame_revalidates_the_open_file() {
+    let dir = std::env::temp_dir().join(format!("marco-cache-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let path = dir.join("1.png");
+    let other = dir.join("2.png");
+    let save = |path: &Path, red| {
+        image::RgbaImage::from_pixel(3, 2, image::Rgba([red, 0, 0, 255]))
+            .save(path)
+            .unwrap()
+    };
+    save(&path, 1);
+    let first = load::read(&path, None).unwrap();
+    let signature = first.pixels.signature();
+    let hit = load::read(&path, Some(first)).unwrap();
+    assert_eq!(hit.pixels.signature(), signature);
+
+    save(&other, 2);
+    fs::rename(&other, &path).unwrap();
+    let replacement = load::read(&path, Some(hit)).unwrap();
+    assert_eq!(replacement.pixels.rgba()[0], 2);
+    fs::write(&path, "broken").unwrap();
+    assert!(matches!(
+        load::read(&path, Some(replacement)),
+        Err(Failure::Unsupported)
+    ));
+    save(&path, 3);
+    let restored = load::read(&path, None).unwrap();
+    fs::remove_file(&path).unwrap();
+    assert!(matches!(
+        load::read(&path, Some(restored)),
+        Err(Failure::Missing)
+    ));
+    fs::remove_dir(dir).unwrap();
 }

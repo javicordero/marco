@@ -157,3 +157,51 @@ done
 bash scripts/virtual.sh python scripts/measure.py --seconds 1 --runs 6 \
   --baseline target/pre-formats target/rgb/{3840x2160,8000x6000}.png target/fixtures/8000x6000.png
 ```
+
+## Navegación con flechas · comparación con d9f4a3f
+
+Mismo equipo y Sway virtual del apartado Método. Ventanas release reales,
+`RUNE_CPU_FIRST=off`, español y tema oscuro. Aquí se usa el entorno XDG del
+usuario y `WAYLAND_DEBUG=client` en ambos ejecutables. El arnés mide con reloj
+monótono desde que lee el primer evento de pulsación de `wl_keyboard` hasta
+que recibe la línea `image_us` de `after_presented`. Incluye tubería y
+planificación del lector; es una aproximación de entrada a confirmación del
+compositor, no latencia física ni el valor acumulado de `image_us`.
+
+Guardar el binario de d9f4a3f en `target/pre-cache`. Usar los PNG 4K de
+`scripts/fixtures.sh` y del apartado RGB8, `wtype` y un `timeout` externo:
+
+```sh
+for mode in '' --large; do
+    timeout 50 bash scripts/virtual.sh python scripts/navigation.py $mode \
+        target/pre-cache target/release/marco
+done
+```
+
+Seis procesos por binario y escenario, orden alterno, descartado el primero
+de cada uno. Ocho pulsaciones por proceso, separadas por 250 ms. Medianas
+del primer avance (5 muestras) y las siete pulsaciones siguientes (35).
+[Alternancia](medidas/navigation.jsonl): dos PNG 3840 × 2160, RGB y RGBA.
+[Avance lineal](medidas/large.jsonl): 20 000 nombres numéricos con extensión
+PNG, nueve imágenes reales en los primeros puestos y el resto entradas vacías;
+se avanza sin repetir archivos. La búsqueda compara nombres antes de formar
+rutas completas o comprobar extensiones y sigue leyendo el directorio en
+cada pulsación para reflejar las altas y bajas.
+
+| Escenario | Primer avance (ms) | Siguientes (ms) | RSS en el último paso (MiB) |
+|---|---:|---:|---:|
+| Alternancia | 50,70 → 58,92 | 54,48 → 23,15 | 112,16 → 111,25 |
+| Lineal | 60,30 → 57,80 | 62,73 → 59,85 | 112,55 → 143,09 |
+
+Al reutilizar la imagen anterior los rangos fueron 48,07–63,91 frente a
+17,99–31,78 ms (mediana un 58 % menor). En el primer avance de la
+alternancia (48,02–53,31 frente a 48,79–60,01 ms) y en los avances lineales
+posteriores (57,19–71,81 frente a 52,72–68,91 ms) se solapan: no se concluye
+una aceleración general. El control lineal mide los cambios juntos, no solo
+la búsqueda de nombres.
+
+En el recorrido lineal el RSS final subió unos 31 MiB de mediana (rango nuevo
+111,66–143,43 MiB). La caché permite conservar **un** fotograma anterior de
+hasta 32 MiB RGBA (31,64 MiB a 3840 × 2160); no guarda imágenes de 48 MP.
+VmHWM tuvo las mismas medianas que VmRSS al final. No es una medición
+de memoria privada, VRAM ni reposo prolongado.

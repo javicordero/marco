@@ -47,21 +47,91 @@ impl From<image::ImageError> for Failure {
     }
 }
 
+#[derive(PartialEq)]
+struct Version {
+    device: u64,
+    inode: u64,
+    len: u64,
+    modified: (i64, i64),
+    changed: (i64, i64),
+}
+
+impl From<&fs::Metadata> for Version {
+    fn from(m: &fs::Metadata) -> Self {
+        use std::os::unix::fs::MetadataExt;
+        Self {
+            device: m.dev(),
+            inode: m.ino(),
+            len: m.len(),
+            modified: (m.mtime(), m.mtime_nsec()),
+            changed: (m.ctime(), m.ctime_nsec()),
+        }
+    }
+}
+
+pub struct Frame {
+    pub pixels: Pixels,
+    version: Option<Version>,
+}
+
+impl Frame {
+    pub fn reusable(&self) -> bool {
+        self.version.is_some()
+    }
+
+    #[cfg(test)]
+    pub fn mock(pixels: Pixels) -> Self {
+        Self {
+            pixels,
+            version: None,
+        }
+    }
+}
+
+#[cfg(test)]
 pub fn decode(path: &Path) -> Result<Pixels, Failure> {
-    let meta = fs::metadata(path)?;
+    read(path, None).map(|frame| frame.pixels)
+}
+
+pub fn read(path: &Path, previous: Option<Frame>) -> Result<Frame, Failure> {
+    // Reject special files before opening (a FIFO can block). Check permissions
+    // and identity on the actual descriptor even when the path looks unchanged.
+    if !fs::metadata(path)?.is_file() {
+        return Err(Failure::Unsupported);
+    }
+    let file = fs::File::open(path)?;
+    let meta = file.metadata()?;
     if !meta.is_file() {
         return Err(Failure::Unsupported);
     }
     if meta.len() > MAX_BYTES {
         return Err(Failure::Large);
     }
-    let mut source = BufReader::new(fs::File::open(path)?);
+    let stamp = Version::from(&meta);
+    if let Some(frame) = previous
+        && frame.version.as_ref() == Some(&stamp)
+    {
+        return Ok(frame);
+    }
+    // A miss releases the old frame before allocating the next image.
+    let pixels = decode_file(&file, meta.len())?;
+    let (w, h) = pixels.size();
+    let version = (u64::from(w) * u64::from(h) * 4 <= 32 << 20
+        && file
+            .metadata()
+            .is_ok_and(|after| Version::from(&after) == stamp))
+    .then_some(stamp);
+    Ok(Frame { pixels, version })
+}
+
+fn decode_file(file: &fs::File, len_bytes: u64) -> Result<Pixels, Failure> {
+    let mut source = BufReader::new(file);
     let mut header = [0; 12];
     let len = source.read(&mut header)?;
     let format = image::guess_format(&header[..len]).map_err(|_| Failure::Unsupported)?;
     // The pixel decoder may stop before IEND. Reject incomplete captures too.
     if format == ImageFormat::Png {
-        if meta.len() < 45 {
+        if len_bytes < 45 {
             return Err(Failure::Damaged);
         }
         source.seek(SeekFrom::End(-12))?;
@@ -74,7 +144,7 @@ pub fn decode(path: &Path) -> Result<Pixels, Failure> {
         }
     } else if format == ImageFormat::Jpeg {
         source.rewind()?;
-        let mut bytes = Vec::with_capacity(meta.len() as usize);
+        let mut bytes = Vec::with_capacity(len_bytes as usize);
         source.take(MAX_BYTES + 1).read_to_end(&mut bytes)?;
         if bytes.len() as u64 > MAX_BYTES {
             return Err(Failure::Large);
@@ -96,7 +166,7 @@ pub fn decode(path: &Path) -> Result<Pixels, Failure> {
 }
 
 // Expand RGB a row at a time instead of retaining a second full-size image.
-fn rgb_png(source: &mut BufReader<fs::File>) -> Result<Option<Pixels>, Failure> {
+fn rgb_png(source: &mut BufReader<&fs::File>) -> Result<Option<Pixels>, Failure> {
     source.rewind()?;
     let mut header = [0; 29];
     source.read_exact(&mut header)?;
@@ -236,25 +306,29 @@ fn natural(mut a: &[u8], mut b: &[u8]) -> Ordering {
 }
 
 pub fn neighbor(path: &Path, forward: bool) -> Result<PathBuf, Failure> {
-    let compare = |a: &Path, b: &Path| {
-        fn name(p: &Path) -> &[u8] {
-            p.file_name().unwrap_or_default().as_encoded_bytes()
-        }
-        let order = natural(name(a), name(b)).then(a.file_name().cmp(&b.file_name()));
+    let parent = path.parent().ok_or(Failure::Missing)?;
+    let current = path.file_name().ok_or(Failure::Missing)?.as_encoded_bytes();
+    let compare = |a: &[u8], b: &[u8]| {
+        let order = natural(a, b).then_with(|| a.cmp(b));
         if forward { order } else { order.reverse() }
     };
-    let mut best: Option<PathBuf> = None;
-    for entry in fs::read_dir(path.parent().ok_or(Failure::Missing)?)? {
-        let file = entry?.path();
-        if file
-            .extension()
-            .is_some_and(|ext| EXTENSIONS.iter().any(|e| ext.eq_ignore_ascii_case(e)))
-            && compare(path, &file).is_lt()
-            && best.as_ref().is_none_or(|b| compare(&file, b).is_lt())
-            && file.is_file()
+    let mut best: Option<std::ffi::OsString> = None;
+    for entry in fs::read_dir(parent)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        let bytes = name.as_encoded_bytes();
+        // Reject out-of-range names before parsing extensions or building paths.
+        if compare(current, bytes).is_lt()
+            && best
+                .as_ref()
+                .is_none_or(|b| compare(bytes, b.as_encoded_bytes()).is_lt())
+            && Path::new(&name)
+                .extension()
+                .is_some_and(|ext| EXTENSIONS.iter().any(|e| ext.eq_ignore_ascii_case(e)))
+            && entry.path().is_file()
         {
-            best = Some(file);
+            best = Some(name);
         }
     }
-    best.ok_or(Failure::End)
+    best.map(|name| parent.join(name)).ok_or(Failure::End)
 }

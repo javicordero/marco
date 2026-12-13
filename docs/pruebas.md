@@ -110,6 +110,9 @@ explícita, GIO y KDE pueden ordenar distinto.
 En la cuenta real, KDE y `xdg-mime query default` confirmaron Marco para
 los 12 tipos después de instalar sin opciones. La prueba
 `more_formats_and_rgb_png` compara píxeles y navegación entre formatos.
+`previous_frame_revalidates_the_open_file` comprueba la identidad de los
+píxeles al volver, la sustitución atómica, la corrupción y el borrado.
+El [A/B de navegación](rendimiento.md) distingue retorno y recorrido lineal.
 No hay icono propio ni caché de iconos que retirar. Las insignias descargadas
 miden 91 + 91 px y 133 px en su línea aparte; los dos fondos y el glifo
 coinciden con la ficha. Las capturas son de ventanas nativas en Sway virtual.

@@ -223,7 +223,8 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         .clip_rounded(0.)
         .fill(bg);
     let mut info = String::new();
-    if let Some((_, pixels)) = &s.picture {
+    if let Some((_, frame)) = &s.picture {
+        let pixels = &frame.pixels;
         let (x, y) = pixels.size();
         let vp = Viewport {
             area,
