@@ -43,7 +43,7 @@ bash scripts/install.sh
 desktop-file-validate "${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.javicordero.marco.desktop"
 ~/.local/bin/marco docs/assets/desktop-es.png
 Verifica que se ve la imagen ajustada y el título dice desktop-es.png. Cierra
-la ventana de prueba. No uses sudo ni cambies las aplicaciones predeterminadas.
+la ventana de prueba. No uses sudo ni sobrescribas preferencias MIME explícitas.
 Dime si falta algún requisito.
 ```
 
@@ -61,11 +61,11 @@ desktop-file-validate "${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.gith
 ~/.local/bin/marco docs/assets/desktop-es.png
 ```
 
-El instalador escribe `~/.local/bin/marco` y un lanzador de usuario para **Abrir con**. Para anunciar los formatos compatibles, ejecuta `bash scripts/install.sh --register`. Esto puede cambiar la elección automática del escritorio si no hay una preferencia explícita. Repite la compilación y la instalación para actualizar. Para retirar ambos y regenerar la caché MIME usa `bash scripts/install.sh uninstall`. Se conservan tus imágenes.
+El instalador escribe `~/.local/bin/marco` y un lanzador de usuario para **Abrir con**. Marco se registra para PNG, JPEG y WebP. En KDE puedes elegirlo en **Preferencias del sistema → Aplicaciones predeterminadas → Visor de imágenes**. También puedes instalarlo y elegirlo para los tres formatos con `bash scripts/install.sh --default` (requiere `xdg-utils`). Repite la compilación y la instalación para actualizar. Para retirar ambos y regenerar la caché MIME usa `bash scripts/install.sh uninstall`. Se conservan tus imágenes.
 
 ## Primera imagen
 
-Con el mapa abierto, pulsa `1`, arrastra hasta las tarjetas de proyectos y pulsa `0` para volver a ajustar. Usa `←` / `→` para recorrer la carpeta en orden natural. En el gestor de archivos, usa **Abrir con → Otra aplicación → Marco** sobre la última captura.
+Con el mapa abierto, pulsa `1`, arrastra hasta las tarjetas de proyectos y pulsa `0` para volver a ajustar. Usa `←` / `→` para recorrer la carpeta en orden natural. En el gestor de archivos, usa **Abrir con → Marco** sobre la última captura.
 
 ![Ventana clara de Marco al 100 % con un detalle del mapa de proyectos](docs/assets/detail-es.png)
 

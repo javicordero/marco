@@ -23,12 +23,15 @@ desktop-file-validate "${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.gith
 
 La instalación por usuario crea o sustituye `~/.local/bin/marco` y el lanzador
 `io.github.javicordero.marco.desktop` en el directorio XDG de aplicaciones,
-actualiza `mimeinfo.cache` y permite elegir Marco en «Abrir con → Otra aplicación».
-Para anunciar explícitamente PNG, JPEG y WebP usa `bash scripts/install.sh --register`.
-En un escritorio sin preferencias MIME explícitas, GIO puede dar prioridad al
-manejador local sobre uno global (se observó con Chrome). La instalación normal
-omite ese anuncio; repetirla también retira el registro opcional. Ningún modo
-escribe `mimeapps.list`. Si necesitas ejecutar `marco` por nombre, incluye
+actualiza la caché MIME y registra Marco para PNG, JPEG y WebP. En KDE Plasma 6
+también actualiza la caché de aplicaciones si hay `kbuildsycoca6`.
+El selector de visor predeterminado permite elegir Marco. Si no había una
+preferencia explícita, el escritorio puede preferir automáticamente el lanzador
+local. Se mantiene `--register` como alias de instalación. La instalación normal no escribe `mimeapps.list`.
+Para elegir Marco como visor predeterminado de los tres formatos, usa
+`bash scripts/install.sh --default` con `xdg-utils`. Esta opción ejecuta
+`xdg-mime default` para tu usuario. La desinstalación no restaura elecciones
+explícitas anteriores; elige otro visor si quieres sustituir esa preferencia. Comprueba la elección con `xdg-mime query default image/png`. Si necesitas ejecutar `marco` por nombre, incluye
 `$HOME/.local/bin` en el PATH de tu shell. El lanzador usa la ruta absoluta y
 `-- %f` para recibir un archivo local. Si Plasma conserva un menú anterior,
 ejecuta `kbuildsycoca6`. No se instala icono hasta que la web publique el PNG.
@@ -52,7 +55,6 @@ pkgconf, Python 3, desktop-file-utils, Wayland, libxkbcommon, your Vulkan
 driver, a session bus and the desktop's XDG file chooser portal. The commands
 above install the executable and desktop entry for the current user. Select
 **Open With → Marco** for a local picture. Use **Other Application** if needed.
-Optional: `bash scripts/install.sh --register` advertises supported MIME types;
-GIO may then prefer Marco if there is no explicit default. Rebuild and reinstall to update.
+The launcher advertises PNG, JPEG and WebP. The desktop may prefer Marco automatically unless you have an explicit default. Use `bash scripts/install.sh --default` with `xdg-utils` to choose Marco explicitly. Rebuild and reinstall to update.
 Run the uninstall command above with the same XDG paths. Your pictures stay
 where they are.

@@ -43,7 +43,7 @@ bash scripts/install.sh
 desktop-file-validate "${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.javicordero.marco.desktop"
 ~/.local/bin/marco docs/assets/desktop-en.png
 Verify the picture fits and the title says desktop-en.png. Close the test
-window. No sudo or changes to default apps. Report any missing dependency.
+window. No sudo or overwriting explicit MIME preferences. Report any missing dependency.
 ```
 
 ## Manual installation
@@ -60,11 +60,11 @@ desktop-file-validate "${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.gith
 ~/.local/bin/marco docs/assets/desktop-en.png
 ```
 
-The installer writes `~/.local/bin/marco` and a user desktop entry for **Open With**. To list Marco directly for supported formats, run `bash scripts/install.sh --register`. This may change the desktop's automatic choice when you have no explicit default. Repeat the build and installation to update. To remove both and refresh the MIME cache, run `bash scripts/install.sh uninstall`. Your pictures are kept.
+The installer writes `~/.local/bin/marco` and a user desktop entry for **Open With**. Marco registers for PNG, JPEG and WebP. In KDE, select it under **System Settings → Default Applications → Image Viewer**. To install and select it for all three formats, use `bash scripts/install.sh --default` (requires `xdg-utils`). Repeat the build and installation to update. To remove both and refresh the MIME cache, run `bash scripts/install.sh uninstall`. Your pictures are kept.
 
 ## First picture
 
-With the desktop map open, press `1`, drag to the project cards and press `0` to fit again. Use `←` / `→` to browse the folder in natural order. From a file manager, use **Open With → Other Application → Marco** on your latest screenshot.
+With the desktop map open, press `1`, drag to the project cards and press `0` to fit again. Use `←` / `→` to browse the folder in natural order. From a file manager, use **Open With → Marco** on your latest screenshot.
 
 ![A light Marco window at actual size, showing part of the project map](docs/assets/detail-en.png)
 

@@ -4,12 +4,13 @@ bin="$HOME/.local/bin/marco"
 apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 launcher="$apps/io.github.javicordero.marco.desktop"
 case "${1:-install}" in
-install|--register)
+install|--register|--default)
+    if [[ ${1:-} == --default ]]; then command -v xdg-mime >/dev/null; fi
     cd "$(dirname "$0")/.."
     mkdir -p "$(dirname "$bin")" "$apps"
     temp=$(mktemp "$apps/.marco-XXXXXX.desktop")
     trap 'rm -f "$temp"' EXIT
-    python3 - "$bin" "${1:-install}" >"$temp" <<'PY'
+    python3 - "$bin" >"$temp" <<'PY'
 import sys
 exe = sys.argv[1]
 if "\n" in exe or "\r" in exe:
@@ -20,14 +21,15 @@ exe = exe.replace('\\','\\\\').replace('%','%%')
 print(f"""[Desktop Entry]
 Type=Application
 Name=Marco
+GenericName=Image Viewer
+GenericName[es]=Visor de imágenes
 Comment=View local images
 Comment[es]=Ver imágenes locales
 Exec="{exe}" -- %f
 Terminal=false
 Categories=Graphics;Viewer;
+MimeType=image/png;image/jpeg;image/webp;
 StartupNotify=true""")
-if sys.argv[2] == "--register":
-    print("MimeType=image/png;image/jpeg;image/webp;")
 PY
     desktop-file-validate "$temp"
     install -m755 target/release/marco "$bin"
@@ -36,6 +38,13 @@ PY
     "$bin" --version
     ;;
 uninstall) rm -f "$bin" "$launcher" ;;
-*) echo 'Usage: bash scripts/install.sh [install|--register|uninstall]' >&2; exit 2 ;;
+*) echo 'Usage: bash scripts/install.sh [install|--default|uninstall]' >&2; exit 2 ;;
 esac
 update-desktop-database "$apps"
+if [[ ${XDG_CURRENT_DESKTOP:-} == *KDE* ]] && command -v kbuildsycoca6 >/dev/null; then
+    kbuildsycoca6 --noincremental
+fi
+if [[ ${1:-} == --default ]]; then
+    # Arch packages qtpaths outside the default PATH; xdg-mime calls it on KDE.
+    PATH="$PATH:/usr/lib/qt6/bin" xdg-mime default io.github.javicordero.marco.desktop image/png image/jpeg image/webp
+fi

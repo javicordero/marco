@@ -101,7 +101,12 @@ prueba con espacios, se abrió cada mapa, se validó el lanzador y se comprobó
 la retirada del binario, del `.desktop` y de las entradas MIME. La prueba
 ejecutó los comandos directamente, sin iniciar otra conversación de IA. En la
 cuenta real se desinstaló y reinstaló Marco. GIO y `xdg-mime query default`
-volvieron a indicar Chrome para los tres tipos con la instalación normal.
+volvieron a indicar Chrome en el instalador original sin registro MIME.
+Desde la actualización del visor, el registro es automático. Se comprobó que
+`KApplicationTrader::queryByMimeType` incluye Marco en los tres formatos.
+En un perfil temporal se conservó una elección explícita de Chrome al instalar,
+`--default` situó a Marco primero en KDE y al desinstalar desapareció de las
+tres listas. Sin preferencia explícita, GIO y KDE pueden ordenar distinto.
 No hay icono propio ni caché de iconos que retirar. Las insignias descargadas
 miden 91 + 91 px y 133 px en su línea aparte; los dos fondos y el glifo
 coinciden con la ficha. Las capturas son de ventanas nativas en Sway virtual.
@@ -110,7 +115,7 @@ No se ha revisado el render en la aplicación móvil de GitHub.
 ## Comprobación humana pendiente
 
 En una sesión Plasma desbloqueada, guardar una captura nueva en Capturador.
-Desde el gestor de archivos elegir **Abrir con → Otra aplicación → Marco**. Comprobar el título,
+Desde el gestor de archivos elegir **Abrir con → Marco**. Comprobar el título,
 ajuste, `1`, `0`, rueda sobre una esquina, arrastre sin mover la ventana,
 flechas y los dos límites. Arrastrar una segunda captura, cancelar `Ctrl+O`
 y verificar el foco. Repetir con `denied.png`, `truncated.png` y un JPEG grande;
