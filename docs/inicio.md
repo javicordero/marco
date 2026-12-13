@@ -55,7 +55,7 @@ Son una propuesta a confirmar; el usuario no detalló la lista.
 - Biblioteca, catálogo, favoritos, etiquetas o búsqueda.
 - Nube, cuentas, telemetría y red.
 - Vídeo, PDF y documentos.
-- Windows y macOS.
+- Windows en esta primera fase.
 - RAW, HEIC/AVIF y SVG como formatos obligatorios; se decidirán después de medir
   el coste de sus decodificadores.
 - Varias ventanas y varias instancias coordinadas; primero una ventana.
