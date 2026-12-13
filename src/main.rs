@@ -122,6 +122,9 @@ impl State {
 }
 
 fn main() {
+    if rune_updater::entry("marco", env!("CARGO_PKG_VERSION")) {
+        return;
+    }
     let start = Instant::now();
     let mut args = std::env::args_os().skip(1);
     let path = match args.next() {
@@ -181,5 +184,5 @@ fn main() {
                 )
             });
     }
-    app.run();
+    rune_updater::attach!(app).run();
 }

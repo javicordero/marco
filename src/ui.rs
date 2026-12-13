@@ -284,6 +284,11 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             );
     }
     let status = s.status();
+    let update_width = if rune_updater::ready().is_some() {
+        96.
+    } else {
+        0.
+    };
     let footer = row()
         .size(w, 34.)
         .center()
@@ -294,11 +299,12 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                 .key("status")
                 .font(rune::TextStyle::new(13., 500.))
                 .color(if s.failure.is_some() { accent } else { ink })
-                .w(w - if compact || info.is_empty() {
-                    28.
-                } else {
-                    200.
-                })
+                .w(w - update_width
+                    - if compact || info.is_empty() {
+                        28.
+                    } else {
+                        200.
+                    })
                 .truncate()
                 .help(status),
         )
@@ -307,6 +313,18 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                 .font(rune::TextStyle::new(13., 500.))
                 .color(ink),
         );
+    let footer = rune_updater::pill!(
+        on_press_tx,
+        footer,
+        s.spanish,
+        accent,
+        true,
+        |_: &mut State, tx| {
+            if rune_updater::restart() {
+                tx.quit();
+            }
+        }
+    );
     col()
         .size(w, h)
         .fill(bg)

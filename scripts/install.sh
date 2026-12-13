@@ -40,7 +40,16 @@ PY
     chmod 644 "$launcher"
     "$bin" --version
     ;;
-uninstall) rm -f "$bin" "$launcher" ;;
+uninstall)
+    rm -f "$bin" "$launcher"
+    updates="$HOME/.local/bin/.marco-updates"
+    if [[ -d "$updates" && ! -L "$updates" ]]; then
+        for item in apply booted download error host.tmp instances manifest manifest.tmp manual next on-quit payload previous worker; do
+            rm -f -- "$updates/$item"
+        done
+        rmdir --ignore-fail-on-non-empty -- "$updates"
+    fi
+    ;;
 *) echo 'Usage: bash scripts/install.sh [install|--register|--default|uninstall]' >&2; exit 2 ;;
 esac
 update-desktop-database "$apps"
