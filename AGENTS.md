@@ -25,3 +25,7 @@ aplicación; la documentación común del proyecto está en la guía compartida.
 > tu aplicación en `../rune-desktop-guidelines/paletas/`. Para publicar desde la
 > web o importar desde una aplicación, sigue
 > `../rune-desktop-guidelines/iconos/README.md`.
+
+## Integración de escritorio en Linux
+
+Antes de crear o cambiar una integración Linux, consulta el catálogo y los candidatos de `../rune-desktop-guidelines/arquitectura-linux.md` y revisa `../desktop-platform/README.md` (privado, si tienes acceso). Reutiliza el contrato existente o la API de Rune antes de duplicar código. Registra necesidades comunes en la guía; extrae solo con dos consumidores del mismo contrato. No exijas acceso privado para compilar.
