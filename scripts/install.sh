@@ -3,6 +3,7 @@ set -euo pipefail
 bin="$HOME/.local/bin/marco"
 apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 launcher="$apps/io.github.javicordero.marco.desktop"
+icon="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/32x32/apps/io.github.javicordero.marco.png"
 types=(image/png image/jpeg image/webp image/apng image/gif image/bmp image/tiff
        image/vnd.microsoft.icon image/x-portable-anymap image/x-portable-bitmap
        image/x-portable-graymap image/x-portable-pixmap)
@@ -29,6 +30,7 @@ GenericName[es]=Visor de imágenes
 Comment=View local images
 Comment[es]=Ver imágenes locales
 Exec="{exe}" -- %f
+Icon=io.github.javicordero.marco
 Terminal=false
 Categories=Graphics;Viewer;
 MimeType={';'.join(sys.argv[2:])};
@@ -36,12 +38,13 @@ StartupNotify=true""")
 PY
     desktop-file-validate "$temp"
     install -m755 target/release/marco "$bin"
+    install -Dm644 assets/icon.png "$icon"
     mv -f "$temp" "$launcher"
     chmod 644 "$launcher"
     "$bin" --version
     ;;
 uninstall)
-    rm -f "$bin" "$launcher"
+    rm -f "$bin" "$launcher" "$icon"
     updates="$HOME/.local/bin/.marco-updates"
     if [[ -d "$updates" && ! -L "$updates" ]]; then
         for item in apply booted download error host.tmp instances manifest manifest.tmp manual next on-quit payload previous worker; do

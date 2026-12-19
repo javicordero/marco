@@ -367,6 +367,7 @@ fn main() {
         poll: Some(ui::poll),
         ..AppSpec::new("Marco", (960., 640.), State::default, ui::view)
     };
+    let _ = rune::set_app_icon(include_bytes!("../assets/icon.png").as_slice());
     let app = App::new(spec)
         .args([])
         .app_id("io.github.javicordero.marco");
