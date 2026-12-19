@@ -8,7 +8,7 @@ directamente de la imagen, sin conexión.
 | Platform | Direct download |
 | --- | --- |
 | Windows x64 | [Installer (.exe)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x64-setup.exe) |
-| Debian / Ubuntu amd64 | [Package (.deb)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/marco_0.2.0~beta.2-1_amd64.deb) |
+| Debian / Ubuntu amd64 | [Package (.deb)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/marco_0.2.0.beta.2-1_amd64.deb) |
 | Linux x86_64 | [Per-user install (.tar.gz)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x86_64.tar.gz) |
 | Linux x86_64 | [AppImage](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x86_64.AppImage) |
 
@@ -33,7 +33,7 @@ Cierra Marco antes de actualizar.
   `Marco-0.2.0-beta.2-x86_64.tar.gz` y ejecuta `bash install.sh
   --register` (conserva tu visor predeterminado) o `bash install.sh` (te
   selecciona además como predeterminado). Queda en `~/.local/bin/marco`.
-- **Debian/Ubuntu amd64:** `sudo apt install ./marco_0.2.0~beta.2-1_amd64.deb`.
+- **Debian/Ubuntu amd64:** `sudo apt install ./marco_0.2.0.beta.2-1_amd64.deb`.
   Es instalación de sistema: actualiza con tu gestor de paquetes.
 - **Linux x86_64, AppImage:** descarga
   `Marco-0.2.0-beta.2-x86_64.AppImage`, dale permiso con

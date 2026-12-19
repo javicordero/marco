@@ -10,7 +10,7 @@ publican en la release.
 | Canal | Artefacto | Actualizador propio |
 |---|---|---|
 | Windows x64 | `Marco-<versión>-x64-setup.exe` (Inno por usuario, sin firma Authenticode) | Solo estable, vía el `.bin` firmado que publica la release |
-| Debian/Ubuntu amd64 | `marco_<versión~>-1_amd64.deb` (`~` en pre-releases, p. ej. `0.2.0~beta.2-1`) | No: actualiza `apt` |
+| Debian/Ubuntu amd64 | `marco_<versión.>-1_amd64.deb` (punto en el nombre de fichero, p. ej. `marco_0.2.0.beta.2-1_amd64.deb`; la versión interna del control conserva la `~` de Debian, `0.2.0~beta.2-1`) | No: actualiza `apt` |
 | Linux x86_64 | `Marco-<versión>-x86_64.tar.gz` (por usuario, `~/.local`) | Solo estable, vía el `.bin` firmado |
 | Linux x86_64 | `Marco-<versión>-x86_64.AppImage` (portable, actualización manual) | No: se descarga la versión nueva |
 

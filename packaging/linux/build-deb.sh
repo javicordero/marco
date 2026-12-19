@@ -81,6 +81,10 @@ VERSION=$(app_version)
 # version: 0.2.0~beta.2-1 sorts before 0.2.0-1.
 DEB_REVISION=${DEB_REVISION:-1}
 DEB_VERSION=$(printf '%s' "$VERSION" | tr '-' '~')-$DEB_REVISION
+# File name only: GitHub release assets replace '~' with '.', which would
+# break the published SHA256SUMS and the download links. The control
+# Version above keeps the tilde (apt ordering); apt reads it, not the name.
+DEB_FILENAME_VERSION=$(printf '%s' "$VERSION" | tr '-' '.')-$DEB_REVISION
 [ -n "$ARCH" ] || ARCH=$(debian_arch)
 
 TARGET_DIR=${CARGO_TARGET_DIR:-$REPO_ROOT/target}
@@ -171,7 +175,7 @@ build_deb_without_dpkg() {
     rm -rf "$tmp"
 }
 
-DEB=$OUTPUT_DIR/${APP_NAME}_${DEB_VERSION}_${ARCH}.deb
+DEB=$OUTPUT_DIR/${APP_NAME}_${DEB_FILENAME_VERSION}_${ARCH}.deb
 rm -f "$DEB" "$DEB.sha256"
 
 if command -v dpkg-deb >/dev/null 2>&1; then

@@ -45,7 +45,7 @@ Beta pre-release for Linux and Windows. Linux packages are built on Ubuntu 24.04
 | Platform | Direct download |
 | --- | --- |
 | Windows x64 | [Installer (.exe)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x64-setup.exe) |
-| Debian / Ubuntu amd64 | [Package (.deb)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/marco_0.2.0~beta.2-1_amd64.deb) |
+| Debian / Ubuntu amd64 | [Package (.deb)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/marco_0.2.0.beta.2-1_amd64.deb) |
 | Linux x86_64 | [Per-user install (.tar.gz)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x86_64.tar.gz) |
 | Linux x86_64 | [AppImage](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x86_64.AppImage) |
 
@@ -114,7 +114,7 @@ bash install.sh --register
 ~/.local/bin/marco --version
 
 # Or Debian/Ubuntu package (system install; updates come from apt):
-sudo apt install ./marco_0.2.0~beta.2-1_amd64.deb
+sudo apt install ./marco_0.2.0.beta.2-1_amd64.deb
 
 # Or the AppImage (no install; update by downloading the new file):
 chmod +x Marco-0.2.0-beta.2-x86_64.AppImage

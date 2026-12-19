@@ -45,7 +45,7 @@ Versión preliminar beta para Linux y Windows. Los paquetes de Linux están comp
 | Plataforma | Descarga directa |
 | --- | --- |
 | Windows x64 | [Instalador (.exe)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x64-setup.exe) |
-| Debian / Ubuntu amd64 | [Paquete (.deb)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/marco_0.2.0~beta.2-1_amd64.deb) |
+| Debian / Ubuntu amd64 | [Paquete (.deb)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/marco_0.2.0.beta.2-1_amd64.deb) |
 | Linux x86_64 | [Instalación por usuario (.tar.gz)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x86_64.tar.gz) |
 | Linux x86_64 | [AppImage](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x86_64.AppImage) |
 
@@ -114,7 +114,7 @@ bash install.sh --register
 ~/.local/bin/marco --version
 
 # O paquete para Debian/Ubuntu (instalación de sistema; actualiza apt):
-sudo apt install ./marco_0.2.0~beta.2-1_amd64.deb
+sudo apt install ./marco_0.2.0.beta.2-1_amd64.deb
 
 # O la AppImage (sin instalar; se actualiza descargando el archivo nuevo):
 chmod +x Marco-0.2.0-beta.2-x86_64.AppImage

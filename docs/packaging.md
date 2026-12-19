@@ -11,7 +11,7 @@ reservado al canal estable, así que esta beta se actualiza a mano.
 | Plataforma | Artefacto |
 | --- | --- |
 | Windows x64 | `Marco-0.2.0-beta.2-x64-setup.exe` (instalador Inno por usuario) |
-| Debian / Ubuntu amd64 | `marco_0.2.0~beta.2-1_amd64.deb` |
+| Debian / Ubuntu amd64 | `marco_0.2.0.beta.2-1_amd64.deb` |
 | Linux x86_64 | `Marco-0.2.0-beta.2-x86_64.tar.gz` (por usuario) |
 | Linux x86_64 | `Marco-0.2.0-beta.2-x86_64.AppImage` (portable) |
 
@@ -60,7 +60,7 @@ APNG, JPEG, WebP, GIF, BMP, TIFF, ICO y Netpbm. Para desinstalarla ejecuta
 ### Linux .deb (Debian/Ubuntu)
 
 ```sh
-sudo apt install ./marco_0.2.0~beta.2-1_amd64.deb
+sudo apt install ./marco_0.2.0.beta.2-1_amd64.deb
 marco --version
 ```
 
