@@ -24,7 +24,9 @@
 Abre una captura con **Abrir** o soltando el archivo sobre la ventana. Las imágenes pequeñas conservan su tamaño original; las grandes se ajustan sin pasar del 100 %.
 
 **Copia texto de una imagen**
-Marco reconoce el texto en español e inglés para que puedas seleccionar y copiar solo lo que necesites.
+Pulsa **Texto** (`Ctrl+T`) y haz clic en una palabra de la imagen o arrastra para seleccionar varias. Haz clic derecho y elige **Copiar**, o pulsa `Ctrl+C`. **Copiar todo** conserva la selección. Sin selección, `Ctrl+C` copia todo. El botón muestra un ✓ al terminar.
+
+**Ver texto** abre un panel inferior donde puedes leer el resultado en español e inglés y seleccionar incluso parte de una palabra. `Esc` cierra primero el menú, después el panel y por último el modo Texto.
 
 **Sin conexión**
 Marco procesa la imagen en tu equipo y no guarda el texto en disco.

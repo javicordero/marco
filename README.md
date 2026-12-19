@@ -24,7 +24,9 @@
 Open a screenshot with **Open** or by dropping the file onto the window. Small pictures keep their original size; large ones fit without going past 100%.
 
 **Copy text from an image**
-Marco recognizes text in Spanish and English so you can select and copy only what you need.
+Choose **Text** (`Ctrl+T`), then click a word in the image or drag across several words. Right-click and choose **Copy**, or press `Ctrl+C`. **Copy all** keeps your selection. With nothing selected, `Ctrl+C` copies everything. A check mark confirms the copy.
+
+**View text** opens a bottom panel where you can review the recognized Spanish and English text and select even part of a word. `Esc` closes the menu first, then the panel, then Text mode.
 
 **Offline**
 Marco processes the picture on your computer and does not save the text to disk.

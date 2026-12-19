@@ -1,5 +1,26 @@
 # Instalación y escritorio Linux
 
+## Paquete de la beta para Linux x86_64
+
+Descarga el archivo `Marco-0.2.0-beta.1-x86_64.tar.gz` y `SHA256SUMS` de la
+[versión preliminar](https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.1).
+Desde el directorio de descarga, sin sudo:
+
+```sh
+sha256sum -c SHA256SUMS
+tar -xzf Marco-0.2.0-beta.1-x86_64.tar.gz
+cd Marco-0.2.0-beta.1-x86_64
+bash install.sh --register
+~/.local/bin/marco --version
+```
+
+La beta usa actualización manual y conserva las asociaciones explícitas.
+Para desinstalarla ejecuta `bash install.sh uninstall` desde el mismo directorio.
+Incluye el ejecutable y los datos OCR. Necesitas Bash, Python 3, desktop-file-utils
+y las bibliotecas de ejecución indicadas abajo. Esta build requiere glibc 2.44 o posterior. Probado en Arch Linux x86_64.
+
+## Compilación desde el repositorio
+
 Requisitos probados en Arch x86_64: Git, Bash, Rust/Cargo 1.100.1, compilador
 C/C++ y enlazador, CMake (solo compila el OCR embebido; en ejecución no hace
 falta ningún `tesseract` del sistema), `pkgconf`, Python 3, `desktop-file-utils`, `xdg-utils`, `wayland`,
@@ -44,7 +65,7 @@ bash scripts/install.sh uninstall
 
 Usa el mismo `HOME` y `XDG_DATA_HOME`. El historial de archivos del portal y
 las cachés de GPU pertenecen al sistema. La aplicación no tiene catálogo,
-miniaturas persistentes ni preferencias en disco. La desinstalación conserva
+miniaturas persistentes ni historial propio. La desinstalación conserva las preferencias de tema e idioma, los datos OCR en caché,
 las imágenes, las fuentes y los artefactos de Cargo (`cargo clean` los elimina).
 
 ## First launch
