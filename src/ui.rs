@@ -1,7 +1,7 @@
+mod icons;
 use crate::{Camera, Failure, State, camera::Viewport, load, name};
-use rune::{
-    Color, Cx, El, FileDialogOptions, Key, KeyEvent, Phase, ScrollSpec, Tx, col, el, row, text,
-};
+use icons::*;
+use rune::{Color, Cx, El, FileDialogOptions, Key, KeyEvent, Phase, Tx, col, el, icon, row, text};
 
 #[derive(Clone, Copy)]
 enum Action {
@@ -15,6 +15,9 @@ enum Action {
     Language,
     Ocr,
     OcrCopy,
+    CopyAll,
+    Transcript,
+    DismissMenu,
     OcrClose,
 }
 
@@ -23,6 +26,11 @@ impl State {
         if self.spanish { es } else { en }
     }
     fn act(&mut self, a: Action, tx: &mut Tx) {
+        if let Some(p) = &mut self.ocr
+            && p.menu.take().is_some()
+        {
+            tx.instant();
+        }
         match a {
             Action::Open => {
                 let mut options = FileDialogOptions::new()
@@ -50,21 +58,52 @@ impl State {
                     offset: [0.; 2],
                 }
             }
+            Action::Ocr if self.ocr.is_some() => self.ocr = None,
             Action::Ocr => self.start_ocr(),
             Action::OcrClose => self.ocr = None,
-            Action::OcrCopy => {
-                if let Some(text) = self.ocr.as_ref().and_then(|p| p.text.clone()) {
-                    if let Some(panel) = self.ocr.as_mut() {
-                        panel.copied = false;
-                        panel.copy_failed = false;
-                    }
-                    tx.copy_then(text, |s: &mut State, res, _tx| {
-                        if let Some(panel) = s.ocr.as_mut() {
-                            panel.copied = res.is_ok();
-                            panel.copy_failed = res.is_err();
-                        }
-                    });
+            Action::DismissMenu => (),
+            Action::Transcript => {
+                if let Some(p) = &mut self.ocr {
+                    p.expanded = !p.expanded;
+                    p.transcript_range = None;
+                    p.clear_feedback();
+                    tx.clear_text_selection();
                 }
+            }
+            Action::OcrCopy | Action::CopyAll => {
+                let Some(panel) = self.ocr.as_mut() else {
+                    return;
+                };
+                let all = matches!(a, Action::CopyAll) || !panel.has_selection();
+                let content = if all {
+                    panel.text.as_ref().map(|doc| doc.text.as_str())
+                } else {
+                    panel.selected_text()
+                };
+                let Some(content) = content.map(str::to_owned) else {
+                    return;
+                };
+                let selection = panel.selection;
+                let range = panel.transcript_range.clone();
+                if range.is_some() {
+                    tx.focus("ocr-text", false);
+                }
+                let generation = self.generation;
+                panel.clear_feedback();
+                tx.copy_then(content, move |s: &mut State, res, tx| {
+                    if generation == s.generation
+                        && let Some(panel) = s.ocr.as_mut()
+                        && panel.selection == selection
+                        && panel.transcript_range == range
+                        && panel.text.is_some()
+                    {
+                        panel.copied = res.is_ok();
+                        panel.copied_all = all;
+                        panel.copy_failed = res.is_err();
+                        panel.reset_at = tx.clock() + 1.6;
+                        tx.wake_at(panel.reset_at);
+                    }
+                });
             }
             Action::Full => tx.toggle_full_screen(),
             Action::Language => {
@@ -113,6 +152,18 @@ impl State {
     }
 }
 
+pub fn poll(s: &mut State, now: f64, _: &mut Tx) -> bool {
+    if let Some(p) = s.ocr.as_mut()
+        && (p.copied || p.copy_failed)
+        && now >= p.reset_at
+    {
+        p.copied = false;
+        p.copy_failed = false;
+        return true;
+    }
+    false
+}
+
 pub fn key(s: &mut State, e: &KeyEvent, tx: &mut Tx) -> bool {
     let action = match &e.key {
         Key::Command('o') => Action::Open,
@@ -121,6 +172,10 @@ pub fn key(s: &mut State, e: &KeyEvent, tx: &mut Tx) -> bool {
             tx.quit();
             return true;
         }
+        Key::Command('c') if s.ocr.is_some() => Action::OcrCopy,
+        Key::Escape if s.ocr.as_ref().is_some_and(|p| p.menu.is_some()) => Action::DismissMenu,
+        Key::Escape if s.ocr.as_ref().is_some_and(|p| p.expanded) => Action::Transcript,
+        Key::Escape if s.ocr.is_some() => Action::OcrClose,
         Key::Left => Action::Previous,
         Key::Right => Action::Next,
         Key::Text(t) if t == "1" => Action::Actual,
@@ -213,132 +268,163 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let (w, h) = cx.window_size();
     let dpi = cx.env().scale;
     let [bg, surface, ink, accent, hover] = palette(s.dark.unwrap_or(cx.system_dark()));
-    let compact = w < 620.;
-    let button = |id: &'static str, caption: &str, label: &str, action: Action| {
-        let primary = matches!(action, Action::Open);
-        let width = if compact {
-            match action {
-                Action::Open | Action::Ocr => 40.,
-                Action::Actual => 36.,
-                Action::Full => 28.,
-                _ => 28.,
-            }
-        } else {
-            match action {
-                Action::Previous | Action::Next | Action::Language => 40.,
-                Action::Ocr => 64.,
-                _ => 72.,
-            }
-        };
+    let pill = update_pill(s, accent);
+    let compact = w < if pill.is_some() { 660. } else { 560. };
+    let button = |id: &'static str,
+                  glyph: Option<&'static rune::Icon>,
+                  caption: &str,
+                  label: &str,
+                  action: Action,
+                  width: f32,
+                  active: bool| {
+        let color = if active { surface } else { ink };
+        let mut content = row().items_center().gap(6.);
+        if let Some(i) = glyph {
+            content = content.child(icon(i, 18.).color(color));
+        }
+        if !caption.is_empty() {
+            content = content.child(
+                text(caption)
+                    .font(rune::TextStyle::new(13., 600.))
+                    .color(color),
+            );
+        }
         el().key(id)
-            .size(width, 32.)
+            .size(width, 30.)
             .center()
             .radius(8.)
             .role("button")
             .label(label)
             .help(label)
             .focusable(true)
-            .focus_ring(2., 2., accent)
-            .fill(if primary { accent } else { surface })
-            .hover_fill(if primary { ink } else { hover })
-            .press_fill(if primary { ink } else { hover })
-            .child(
-                text(caption)
-                    .font(rune::TextStyle::new(13., 500.))
-                    .color(if primary { surface } else { ink }),
-            )
+            .focus_ring(2., 1., accent)
+            .cursor(rune::Cursor::Pointer)
+            .fill(if active { accent } else { surface })
+            .hover_fill(if active { ink } else { hover })
+            .press_fill(if active { ink } else { hover })
+            .child(content)
             .on_press_tx(move |s: &mut State, tx| s.act(action, tx))
     };
-    let panel_button =
-        |id: &'static str, caption: &str, label: &str, action: Action, width: f32| {
-            el().key(id)
-                .size(width, 32.)
-                .center()
-                .radius(8.)
-                .role("button")
-                .label(label)
-                .help(label)
-                .focusable(true)
-                .focus_ring(2., 2., accent)
-                .fill(surface)
-                .hover_fill(hover)
-                .press_fill(hover)
-                .child(
-                    text(caption)
-                        .font(rune::TextStyle::new(13., 500.))
-                        .color(ink),
-                )
-                .on_press_tx(move |s: &mut State, tx| s.act(action, tx))
-        };
-    let open = s.tr("Abrir", "Open");
-    let theme = match s.dark {
-        None => s.tr("Sistema", "System"),
-        Some(true) => s.tr("Oscuro", "Dark"),
-        Some(false) => s.tr("Claro", "Light"),
+    let (theme, theme_icon) = match s.dark {
+        None => (s.tr("Sistema", "System"), &SYSTEM),
+        Some(true) => (s.tr("Oscuro", "Dark"), &DARK),
+        Some(false) => (s.tr("Claro", "Light"), &LIGHT),
     };
+    let unit = if pill.is_some() && w < 430. {
+        25.
+    } else if compact {
+        30.
+    } else {
+        36.
+    };
+    let spacer = || el().grow(1.).min_w(0.);
+    let divider = || el().size(1., 18.).fill(ink.alpha(0.16));
     let mut bar = row()
+        .key("toolbar")
         .size(w, 52.)
-        .center()
-        .gap(if compact { 4. } else { 8. })
+        .px(if compact { 6. } else { 14. })
+        .items_center()
+        .gap(if compact { 2. } else { 6. })
         .fill(surface)
         .child(button(
             "open",
-            open,
+            Some(&OPEN),
+            if compact { "" } else { s.tr("Abrir", "Open") },
             s.tr("Abrir · Ctrl+O", "Open · Ctrl+O"),
             Action::Open,
+            if compact { unit } else { 82. },
+            false,
         ))
+        .child(divider())
         .child(button(
             "prev",
-            "←",
+            Some(&LEFT),
+            "",
             s.tr("Anterior", "Previous"),
             Action::Previous,
+            unit,
+            false,
         ))
-        .child(button("next", "→", s.tr("Siguiente", "Next"), Action::Next))
+        .child(button(
+            "next",
+            Some(&RIGHT),
+            "",
+            s.tr("Siguiente", "Next"),
+            Action::Next,
+            unit,
+            false,
+        ))
+        .child(spacer())
         .child(button(
             "actual",
+            None,
             "100%",
             s.tr("Tamaño real · 1", "Actual size · 1"),
             Action::Actual,
+            48.,
+            false,
         ))
         .child(button(
             "fit",
-            if compact {
-                "↔"
-            } else {
-                s.tr("Ajustar", "Fit")
-            },
+            Some(&FIT),
+            "",
             s.tr("Ajustar · 0", "Fit · 0"),
             Action::Fit,
+            unit,
+            false,
         ))
         .child(button(
             "full",
-            "F11",
-            s.tr("Pantalla completa", "Full screen"),
+            Some(&FULL),
+            "",
+            s.tr("Pantalla completa · F11", "Full screen · F11"),
             Action::Full,
+            unit,
+            false,
         ))
+        .child(divider())
         .child(button(
             "ocr",
-            s.tr("Texto", "Text"),
-            s.tr("Reconocer texto · Ctrl+T", "Recognize text · Ctrl+T"),
+            Some(&TEXT),
+            if compact { "" } else { s.tr("Texto", "Text") },
+            s.tr("Seleccionar texto · Ctrl+T", "Select text · Ctrl+T"),
             Action::Ocr,
+            if compact { unit } else { 84. },
+            s.ocr.is_some(),
         ))
+        .child(spacer());
+    if let Some(pill) = pill {
+        bar = bar.child(pill);
+    }
+    bar = bar
         .child(button(
             "theme",
-            if compact { "◐" } else { theme },
+            Some(theme_icon),
+            "",
             theme,
             Action::Theme,
+            unit,
+            false,
         ))
         .child(button(
             "lang",
+            None,
             s.tr("ES", "EN"),
             s.tr("Cambiar a inglés", "Switch to Spanish"),
             Action::Language,
+            unit,
+            false,
         ));
-    bar = bar.child(el().key("bar-spacer").grow(1.).min_w(0.));
-    if let Some(pill) = update_pill(s, accent) {
-        bar = bar.child(pill);
-    }
-    let panel_h = if s.ocr.is_some() { 176. } else { 0. };
+    let transcript = s
+        .ocr
+        .as_ref()
+        .filter(|p| p.expanded)
+        .and_then(|p| p.text.as_ref());
+    let panel_h = if transcript.is_some() {
+        (h * 0.33).clamp(78., 300.)
+    } else {
+        0.
+    };
     let area = [w, (h - 86. - panel_h).max(1.)];
     let mut canvas = col()
         .key("canvas")
@@ -380,6 +466,26 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                 true
             })
             .on_drag(move |s: &mut State, d, _| {
+                let factor = scale / dpi;
+                if let Some(p) = s.ocr.as_mut()
+                    && let Some(doc) = &p.text
+                {
+                    let nearest = doc.nearest((d.x - left) / factor, (d.y - top) / factor);
+                    if d.phase == Phase::Down {
+                        p.clear_feedback();
+                        p.transcript_range = None;
+                        p.selection = nearest
+                            .filter(|(_, dist)| *dist * factor * factor <= 25.)
+                            .map(|(i, _)| (i, i));
+                        d.data = if p.selection.is_some() { 1. } else { 0. };
+                    }
+                    if d.data == 1. {
+                        if let (Some((a, _)), Some((b, _))) = (p.selection, nearest) {
+                            p.selection = Some((a, b));
+                        }
+                        return;
+                    }
+                }
                 if d.phase == Phase::Down {
                     d.set_data_xy(camera.offset)
                 } else {
@@ -388,142 +494,363 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                     vp.limit(&mut s.camera);
                 }
             });
+        if let Some(p) = &s.ocr
+            && let Some(doc) = &p.text
+        {
+            let factor = scale / dpi;
+            canvas = canvas.on_secondary_press_local(move |s: &mut State, event, tx| {
+                let Some(p) = s.ocr.as_mut() else { return };
+                let Some(doc) = &p.text else { return };
+                let hit = doc
+                    .nearest((event.x - left) / factor, (event.y - top) / factor)
+                    .filter(|(_, dist)| *dist * factor * factor <= 25.);
+                if let Some((i, _)) = hit
+                    && !p
+                        .selection
+                        .is_some_and(|(a, b)| (a.min(b)..=a.max(b)).contains(&i))
+                {
+                    tx.clear_text_selection();
+                    p.transcript_range = None;
+                    p.selection = Some((i, i));
+                    p.clear_feedback();
+                }
+                p.menu = Some(event.window());
+            });
+            let blue = rune::color::hex("#448AFF").unwrap();
+            for (i, word) in doc.words.iter().enumerate() {
+                let [x, y, ww, hh] = word.bounds;
+                let (x, y, ww, hh) = (
+                    left + x * factor,
+                    top + y * factor,
+                    ww * factor,
+                    hh * factor,
+                );
+                if x + ww < 0. || y + hh < 0. || x > w || y > area[1] {
+                    continue;
+                }
+                let selected = p
+                    .selection
+                    .is_some_and(|(a, b)| (a.min(b)..=a.max(b)).contains(&i));
+
+                canvas = canvas.child(
+                    el().absolute(x - 1., y - 2.)
+                        .size(ww + 2., hh + 4.)
+                        .radius(3.)
+                        .fill(blue.alpha(if selected { 0.44 } else { 0.09 }))
+                        .hover_fill(blue.alpha(if selected { 0.48 } else { 0.24 }))
+                        .cursor(rune::Cursor::Text),
+                );
+            }
+        }
     } else {
         canvas = canvas
-            .gap(12.)
+            .gap(14.)
             .child(
-                text("Marco")
-                    .font(rune::TextStyle::new(30., 500.))
-                    .color(ink),
+                el().size(74., 74.)
+                    .radius(22.)
+                    .center()
+                    .fill(hover)
+                    .child(icon(&IMAGE, 38.).color(accent)),
             )
             .child(
                 text(s.tr("Arrastra una imagen aquí", "Drop an image here"))
-                    .font(rune::TextStyle::new(16., 500.))
-                    .color(accent),
-            )
-            .child(
-                text("PNG · JPEG · WebP · GIF · BMP · TIFF · ICO · PNM")
-                    .font(rune::TextStyle::new(13., 500.))
+                    .font(rune::TextStyle::new(21., 600.))
                     .color(ink),
-            );
+            )
+            .child(button(
+                "empty-open",
+                Some(&OPEN),
+                s.tr("Abrir imagen", "Open image"),
+                s.tr("Abrir · Ctrl+O", "Open · Ctrl+O"),
+                Action::Open,
+                152.,
+                true,
+            ));
     }
-    let status = s.status();
     let footer = row()
         .size(w, 34.)
-        .center()
-        .gap(12.)
-        .fill(surface)
-        .child(
-            text(&status)
-                .key("status")
-                .font(rune::TextStyle::new(13., 500.))
-                .color(if s.failure.is_some() { accent } else { ink })
-                .w(w - if compact || info.is_empty() {
-                    28.
-                } else {
-                    200.
-                })
-                .truncate()
-                .help(status),
-        )
-        .child(
-            text(if compact { String::new() } else { info })
-                .font(rune::TextStyle::new(13., 500.))
-                .color(ink),
-        );
-    let panel_el = s.ocr.as_ref().map(|panel| {
-        let body = if panel.running {
-            s.tr("Reconociendo el texto…", "Recognizing text…")
-                .to_owned()
-        } else if let Some(text) = &panel.text {
-            text.clone()
-        } else if panel.failure == Some(crate::ocr::OcrError::Data) {
+        .px(10.)
+        .items_center()
+        .gap(6.)
+        .fill(surface);
+    let footer = if let Some(p) = &s.ocr {
+        let message = if s.failure.is_some() || s.busy {
+            &s.status()
+        } else if p.running {
+            s.tr("Reconociendo texto…", "Recognizing text…")
+        } else if p.copy_failed {
+            s.tr("No se pudo copiar", "Could not copy")
+        } else if p.text.is_some() {
+            if let Some(value) = p.selected_text() {
+                value
+            } else if p.expanded {
+                s.tr("Texto reconocido", "Recognized text")
+            } else if compact {
+                s.tr("Selecciona texto", "Select text")
+            } else {
+                s.tr(
+                    "Haz clic en una palabra o arrastra para seleccionar",
+                    "Click a word or drag to select",
+                )
+            }
+        } else if p.failure == Some(crate::ocr::OcrError::Data) {
             s.tr(
                 "No se pudieron preparar los datos de OCR",
-                "OCR data could not be prepared",
+                "Could not prepare OCR data",
             )
-            .to_owned()
-        } else if panel.failure.is_some() {
-            s.tr(
-                "El motor de OCR no pudo leer la imagen",
-                "The OCR engine could not read this image",
-            )
-            .to_owned()
+        } else if p.failure.is_some() {
+            s.tr("No se pudo reconocer el texto", "Could not recognize text")
         } else {
-            s.tr(
-                "No se encontró texto en la imagen",
-                "No text found in this image",
-            )
-            .to_owned()
+            s.tr("No se encontró texto", "No text found")
         };
-        let note = if panel.copied {
-            s.tr("Copiado", "Copied")
-        } else if panel.copy_failed {
-            s.tr("No se pudo copiar", "Could not copy")
-        } else {
-            ""
-        };
-        col()
+        let selected = p.has_selection();
+        let mut footer = footer
             .key("ocr-panel")
-            .size(w, panel_h)
-            .fill(surface)
+            .keeps_text_selection()
+            .instant_changes();
+        if p.text.is_some() {
+            let toggle = if p.expanded {
+                s.tr("Ocultar", "Hide text")
+            } else {
+                s.tr("Ver texto", "View text")
+            };
+            footer = footer.child(button(
+                "ocr-toggle",
+                Some(if p.expanded { &COLLAPSE } else { &PANEL }),
+                if compact { "" } else { toggle },
+                toggle,
+                Action::Transcript,
+                if compact { 32. } else { 110. },
+                false,
+            ));
+        }
+        footer = footer.child(
+            text(
+                message
+                    .chars()
+                    .take(180)
+                    .collect::<String>()
+                    .replace('\n', "  "),
+            )
+            .key("ocr-title")
+            .w(w - 56.
+                - if p.text.is_some() {
+                    128. + if compact { 38. } else { 116. }
+                } else {
+                    0.
+                }
+                - if selected { 96. } else { 0. })
+            .min_w(0.)
+            .truncate()
+            .font(rune::TextStyle::new(13., 500.))
+            .color(ink),
+        );
+        if p.text.is_some() {
+            let copied = s.tr("Copiado", "Copied");
+            let all = s.tr("Copiar todo", "Copy all");
+            let done = p.copied && p.copied_all;
+            footer = footer.child(button(
+                "ocr-copy-all",
+                Some(if done { &CHECK } else { &ALL }),
+                all,
+                if done { copied } else { all },
+                Action::CopyAll,
+                122.,
+                !selected,
+            ));
+            if selected {
+                let done = p.copied && !p.copied_all;
+                footer = footer.child(button(
+                    "ocr-copy",
+                    Some(if done { &CHECK } else { &COPY }),
+                    s.tr("Copiar", "Copy"),
+                    if done {
+                        copied
+                    } else {
+                        s.tr("Copiar selección · Ctrl+C", "Copy selection · Ctrl+C")
+                    },
+                    Action::OcrCopy,
+                    90.,
+                    true,
+                ));
+            }
+        }
+        footer.child(button(
+            "ocr-close",
+            Some(&CLOSE),
+            "",
+            s.tr("Cerrar · Esc", "Close · Esc"),
+            Action::OcrClose,
+            30.,
+            false,
+        ))
+    } else {
+        let status = s.status();
+        footer
+            .key("status-bar")
             .child(
-                row()
-                    .size(w, 40.)
-                    .center()
-                    .gap(8.)
-                    .fill(surface)
-                    .child(
-                        text(s.tr("Texto reconocido", "Recognized text"))
-                            .key("ocr-title")
-                            .font(rune::TextStyle::new(13., 500.))
-                            .color(ink)
-                            .w(if compact { 110. } else { 180. })
-                            .truncate()
-                            .help(s.tr("Texto reconocido", "Recognized text")),
-                    )
-                    .child(
-                        text(note)
-                            .key("ocr-note")
-                            .font(rune::TextStyle::new(13., 500.))
-                            .color(ink),
-                    )
-                    .child(panel_button(
-                        "ocr-copy",
-                        s.tr("Copiar", "Copy"),
-                        s.tr("Copiar el texto reconocido", "Copy the recognized text"),
-                        Action::OcrCopy,
-                        if compact { 64. } else { 80. },
-                    ))
-                    .child(panel_button(
-                        "ocr-close",
-                        "×",
-                        s.tr("Cerrar", "Close"),
-                        Action::OcrClose,
-                        40.,
-                    )),
+                text(&status)
+                    .key("status")
+                    .font(rune::TextStyle::new(12., 500.))
+                    .color(if s.failure.is_some() { accent } else { ink })
+                    .grow(1.)
+                    .min_w(0.)
+                    .truncate()
+                    .help(status),
             )
             .child(
-                col()
-                    .key("ocr-scroll")
-                    .size(w, panel_h - 40.)
-                    .fill(bg)
-                    .scroll(ScrollSpec::default())
-                    .child(
-                        text(body)
-                            .key("ocr-text")
-                            .font(rune::TextStyle::new(13., 500.))
-                            .color(ink)
-                            .w((w - 16.).max(1.))
-                            .selectable(true),
-                    ),
+                text(if compact { String::new() } else { info })
+                    .font(rune::TextStyle::new(12., 500.))
+                    .color(ink),
             )
-    });
-    let mut root = col().size(w, h).fill(bg).child(bar).child(canvas);
-    if let Some(panel) = panel_el {
-        root = root.child(panel);
+    };
+    let mut root = col()
+        .size(w, h)
+        .fill(bg)
+        .child(bar)
+        .child(canvas)
+        .on_key_preview(|s: &mut State, e, tx| {
+            // A selectable text otherwise handles Ctrl+C before the application can confirm the copy.
+            matches!(e.key, Key::Command('c')) && s.ocr.is_some() && key(s, e, tx)
+        });
+    if let Some(doc) = transcript {
+        root = root.child(
+            col()
+                .key("ocr-scroll")
+                .size(w, panel_h)
+                .fill(surface)
+                .padding(14.)
+                .scroll(rune::ScrollSpec::default())
+                .child(
+                    text(&doc.text)
+                        .key("ocr-text")
+                        .focusable(true)
+                        .w(w - 36.)
+                        .wrap_anywhere()
+                        .font(rune::TextStyle::new(15., 400.))
+                        .color(ink)
+                        .selectable(true)
+                        .selection_color(accent.alpha(0.28))
+                        .on_selection_change(|s: &mut State, change, tx| {
+                            if change.started() {
+                                tx.focus("ocr-text", false);
+                            }
+                            if let Some(p) = s.ocr.as_mut().filter(|p| p.expanded) {
+                                p.transcript_range = change.selection().and_then(|sel| {
+                                    sel.texts()
+                                        .iter()
+                                        .find(|t| t.key() == Some("ocr-text") && t.is_selected())
+                                        .map(|t| t.range())
+                                });
+                                if p.transcript_range.is_some() {
+                                    p.selection = None;
+                                }
+                                p.clear_feedback();
+                            }
+                        })
+                        .on_secondary_press(|s: &mut State, at, _| {
+                            if let Some(p) = &mut s.ocr {
+                                p.menu = Some(at);
+                            }
+                        }),
+                ),
+        );
     }
     root = root.child(footer);
+    if let Some(p) = &s.ocr
+        && let Some(at) = p.menu
+    {
+        let selected = p.has_selection();
+        let height = if selected { 102. } else { 72. };
+        let mut menu = col()
+            .key("ocr-menu")
+            .instant_entrances()
+            .absolute(
+                at.x.clamp(4., (w - 204.).max(4.)),
+                at.y.clamp(4., (h - height - 4.).max(4.)),
+            )
+            .size(200., height)
+            .padding(6.)
+            .radius(12.)
+            .fill(surface)
+            .border(1., ink.alpha(0.15))
+            .shadow(5., 18., rune::Color::BLACK.alpha(0.22))
+            .keeps_text_selection()
+            .on_any_press(|s: &mut State, _, e, _| {
+                if (e.x < 0. || e.y < 0. || e.x > e.w || e.y > e.h)
+                    && let Some(p) = &mut s.ocr
+                {
+                    p.menu = None;
+                }
+            })
+            .on_window_focus(|s: &mut State, focused, _| {
+                if !focused && let Some(p) = &mut s.ocr {
+                    p.menu = None;
+                }
+            });
+        let item = |id: &'static str,
+                    glyph: &'static rune::Icon,
+                    caption: &str,
+                    shortcut: &str,
+                    action: Action| {
+            row()
+                .key(id)
+                .size(188., 30.)
+                .items_center()
+                .px(9.)
+                .gap(8.)
+                .radius(6.)
+                .hover_fill(hover)
+                .press_fill(hover)
+                .role("menuitem")
+                .label(caption)
+                .focusable(true)
+                .focus_ring(2., 0., accent)
+                .cursor(rune::Cursor::Pointer)
+                .child(icon(glyph, 16.).color(ink))
+                .child(
+                    text(caption)
+                        .font(rune::TextStyle::new(13., 500.))
+                        .color(ink),
+                )
+                .child(spacer())
+                .child(
+                    text(shortcut)
+                        .font(rune::TextStyle::new(12., 400.))
+                        .color(accent),
+                )
+                .on_press_tx(move |s: &mut State, tx| s.act(action, tx))
+        };
+        if selected {
+            menu = menu.child(item(
+                "menu-copy",
+                &COPY,
+                s.tr("Copiar", "Copy"),
+                "Ctrl+C",
+                Action::OcrCopy,
+            ));
+        }
+        menu = menu
+            .child(item(
+                "menu-all",
+                &ALL,
+                s.tr("Copiar todo", "Copy all"),
+                if selected { "" } else { "Ctrl+C" },
+                Action::CopyAll,
+            ))
+            .child(item(
+                "menu-transcript",
+                &PANEL,
+                if p.expanded {
+                    s.tr("Ocultar texto", "Hide text")
+                } else {
+                    s.tr("Ver texto", "View text")
+                },
+                "",
+                Action::Transcript,
+            ));
+        root = root.child(menu);
+    }
     root.on_drop_files(|s: &mut State, files, _| {
         if let Some(file) = files.first() {
             s.open(file.clone())

@@ -35,7 +35,7 @@ struct State {
     /// A reply with no job outstanding is stale and discarded.
     ocr_in_flight: bool,
     ocr_tx: Option<Sender<OcrJob>>,
-    ocr_last: Option<(u64, String)>,
+    ocr_last: Option<(u64, ocr::Recognition)>,
 }
 
 struct OcrJob {
@@ -99,13 +99,38 @@ fn ocr_worker(rx: Receiver<OcrJob>) {
 
 #[derive(Default)]
 struct OcrPanel {
-    text: Option<String>,
+    text: Option<ocr::Recognition>,
+    selection: Option<(usize, usize)>,
+    expanded: bool,
+    transcript_range: Option<std::ops::Range<usize>>,
+    menu: Option<rune::PointerPress>,
+    copied_all: bool,
+    reset_at: f64,
     running: bool,
     failure: Option<ocr::OcrError>,
     copied: bool,
     copy_failed: bool,
 }
 
+impl OcrPanel {
+    fn has_selection(&self) -> bool {
+        self.selection.is_some() || self.transcript_range.is_some()
+    }
+
+    fn selected_text(&self) -> Option<&str> {
+        let doc = self.text.as_ref()?;
+        if let Some(range) = &self.transcript_range {
+            doc.text.get(range.clone())
+        } else {
+            self.selection.map(|pair| doc.selected(Some(pair)))
+        }
+    }
+
+    fn clear_feedback(&mut self) {
+        self.copied = false;
+        self.copy_failed = false;
+    }
+}
 struct Request {
     path: PathBuf,
     step: Option<bool>,
@@ -182,6 +207,7 @@ impl State {
             Ok(frame) => {
                 self.generation = self.generation.wrapping_add(1);
                 self.ocr = None;
+                self.ocr_last = None;
                 tx.set_title(format!("{} — Marco", name(&path)));
                 self.previous = self
                     .picture
@@ -211,6 +237,10 @@ impl State {
     }
     fn start_ocr(&mut self) {
         if self.ocr_in_flight {
+            self.ocr = Some(OcrPanel {
+                running: true,
+                ..Default::default()
+            });
             return;
         }
         let Some(frame) = self.picture.as_ref().map(|(_, f)| f) else {
@@ -230,7 +260,11 @@ impl State {
             self.ocr_last.clone().filter(|(g, _)| *g == self.generation)
         {
             self.ocr = Some(OcrPanel {
-                text: if text.is_empty() { None } else { Some(text) },
+                text: if text.text.is_empty() {
+                    None
+                } else {
+                    Some(text)
+                },
                 ..Default::default()
             });
             return;
@@ -280,7 +314,7 @@ impl State {
             });
         }
     }
-    fn finish_ocr(&mut self, generation: u64, result: Result<String, ocr::OcrError>) {
+    fn finish_ocr(&mut self, generation: u64, result: Result<ocr::Recognition, ocr::OcrError>) {
         // Only the reply to the job currently outstanding applies.
         if !self.ocr_in_flight {
             return;
@@ -289,6 +323,10 @@ impl State {
         // Discard results for a picture that is no longer shown, and
         // results whose panel was closed while the worker ran.
         if generation != self.generation {
+            // The user requested text on the new image while the old job was finishing.
+            if self.ocr.as_ref().is_some_and(|p| p.running) {
+                self.start_ocr();
+            }
             return;
         }
         // Cache by generation even if the panel was closed meanwhile;
@@ -301,7 +339,7 @@ impl State {
         };
         panel.running = false;
         match result {
-            Ok(text) if !text.is_empty() => panel.text = Some(text),
+            Ok(text) if !text.text.is_empty() => panel.text = Some(text),
             Ok(_) => panel.text = None,
             Err(error) => panel.failure = Some(error),
         }
@@ -326,6 +364,7 @@ fn main() {
     let spec = AppSpec {
         min_size: Some((360., 240.)),
         on_key: Some(ui::key),
+        poll: Some(ui::poll),
         ..AppSpec::new("Marco", (960., 640.), State::default, ui::view)
     };
     let app = App::new(spec)

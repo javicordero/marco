@@ -166,10 +166,87 @@ pub fn cache_key(rgba: &[u8], width: u32, height: u32) -> [u8; 32] {
     hasher.finalize().into()
 }
 
+#[derive(Debug)]
+pub struct Word {
+    pub bounds: [f32; 4],
+    bytes: std::ops::Range<usize>,
+}
+
+#[derive(Debug, Default)]
+pub struct Document {
+    pub text: String,
+    pub words: Vec<Word>,
+}
+
+pub type Recognition = std::sync::Arc<Document>;
+
+impl Document {
+    // Tesseract TSV: level, page/block/paragraph/line/word, box, confidence, text.
+    pub fn from_tsv(tsv: &str) -> Self {
+        let mut doc = Self::default();
+        let mut previous = None;
+        for row in tsv.lines() {
+            let mut fields = row.splitn(12, '\t');
+            if fields.next() != Some("5") {
+                continue;
+            }
+            let line = [fields.next(), fields.next(), fields.next(), fields.next()];
+            fields.next();
+            let mut number = || fields.next()?.parse::<u32>().ok().map(|n| n as f32);
+            let (Some(x), Some(y), Some(w), Some(h)) = (number(), number(), number(), number())
+            else {
+                continue;
+            };
+            fields.next();
+            let Some(word) = fields.next().map(str::trim).filter(|s| !s.is_empty()) else {
+                continue;
+            };
+            if let Some(last) = previous {
+                doc.text.push(if line == last { ' ' } else { '\n' });
+            }
+            previous = Some(line);
+            let start = doc.text.len();
+            doc.text.push_str(word);
+            doc.words.push(Word {
+                bounds: [x, y, w, h],
+                bytes: start..doc.text.len(),
+            });
+        }
+        doc
+    }
+
+    pub fn selected(&self, range: Option<(usize, usize)>) -> &str {
+        match range {
+            Some((a, b)) => {
+                &self.text[self.words[a.min(b)].bytes.start..self.words[a.max(b)].bytes.end]
+            }
+            None => &self.text,
+        }
+    }
+
+    // Allow a small margin around ink; prefer the closest box in a gap.
+    pub fn nearest(&self, x: f32, y: f32) -> Option<(usize, f32)> {
+        self.words
+            .iter()
+            .enumerate()
+            .map(|(i, word)| {
+                let [l, t, w, h] = word.bounds;
+                let dx = x - x.clamp(l, l + w);
+                let dy = y - y.clamp(t, t + h);
+                (i, dx * dx + dy * dy)
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+    }
+
+    fn storage(&self) -> usize {
+        self.text.capacity() + self.words.capacity() * std::mem::size_of::<Word>()
+    }
+}
+
 /// Bounded in-memory cache of OCR results (LRU): at most a few entries and
-/// at most 1 MiB of text, never whole images, never on disk.
+/// at most 1 MiB of text and word boxes, never whole images, never on disk.
 pub struct ResultCache {
-    entries: VecDeque<([u8; 32], String)>,
+    entries: VecDeque<([u8; 32], Recognition)>,
     bytes: usize,
 }
 
@@ -181,29 +258,29 @@ impl ResultCache {
         }
     }
 
-    pub fn get(&mut self, key: &[u8; 32]) -> Option<String> {
+    pub fn get(&mut self, key: &[u8; 32]) -> Option<Recognition> {
         let pos = self.entries.iter().position(|(k, _)| k == key)?;
         let hit = self.entries.remove(pos)?;
         self.entries.push_back(hit.clone());
         Some(hit.1)
     }
 
-    pub fn insert(&mut self, key: [u8; 32], text: String) {
-        if text.len() > CACHE_MAX_BYTES {
+    pub fn insert(&mut self, key: [u8; 32], text: Recognition) {
+        if text.storage() > CACHE_MAX_BYTES {
             return;
         }
         if let Some(pos) = self.entries.iter().position(|(k, _)| *k == key)
             && let Some(old) = self.entries.remove(pos)
         {
-            self.bytes -= old.1.len();
+            self.bytes -= old.1.storage();
         }
-        self.bytes += text.len();
+        self.bytes += text.storage();
         self.entries.push_back((key, text));
         while self.entries.len() > CACHE_MAX_ENTRIES || self.bytes > CACHE_MAX_BYTES {
             let Some(front) = self.entries.pop_front() else {
                 break;
             };
-            self.bytes -= front.1.len();
+            self.bytes -= front.1.storage();
         }
     }
 }
@@ -229,7 +306,12 @@ impl Recognizer {
 
     /// Recognize text in a single-channel luma image. Returns the
     /// recognized text (possibly empty).
-    pub fn recognize_gray(&self, gray: &[u8], width: u32, height: u32) -> Result<String, OcrError> {
+    pub fn recognize_gray(
+        &self,
+        gray: &[u8],
+        width: u32,
+        height: u32,
+    ) -> Result<Recognition, OcrError> {
         let expected = (width as usize)
             .checked_mul(height as usize)
             .ok_or(OcrError::Engine)?;
@@ -239,8 +321,8 @@ impl Recognizer {
         self.api
             .set_image(gray, width as i32, height as i32, 1, width as i32)
             .map_err(|_| OcrError::Engine)?;
-        let text = self.api.get_utf8_text().map_err(|_| OcrError::Engine)?;
-        Ok(text.trim_end().to_owned())
+        let text = self.api.get_tsv_text(0).map_err(|_| OcrError::Engine)?;
+        Ok(Document::from_tsv(&text).into())
     }
 }
 
@@ -263,7 +345,12 @@ fn rgba_len(width: u32, height: u32) -> Result<usize, OcrError> {
 /// One-shot recognition (creates an engine per call). Used by tests; the
 /// UI worker reuses a [`Recognizer`] instead.
 #[cfg(test)]
-pub fn recognize_in(rgba: &[u8], width: u32, height: u32, dir: &Path) -> Result<String, OcrError> {
+pub fn recognize_in(
+    rgba: &[u8],
+    width: u32,
+    height: u32,
+    dir: &Path,
+) -> Result<Recognition, OcrError> {
     let expected = rgba_len(width, height)?;
     if width == 0 || height == 0 || rgba.len() < expected {
         return Err(OcrError::Engine);
