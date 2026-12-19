@@ -16,7 +16,13 @@ cargo test --locked --release
 En `src/tests.rs` se prueban datos de archivo reales generados durante los
 tests y eventos del `Runtime` de Rune. `ui::tests::contrast` mide la luminancia
 de los pares utilizados, antes del suavizado. No verifica la locución de un
-lector de pantalla.
+lector de pantalla. Los ajustes persistidos tienen pruebas propias en
+`src/settings.rs` (valores por defecto, precedencia fichero/entorno,
+ida y vuelta con claves desconocidas, guardado en directorio temporal), la
+clave de caché de OCR depende del conjunto de idiomas, y el popover de
+ajustes con el interruptor de idioma de OCR se prueba con eventos del
+`Runtime` (sin red: el actualizador simulado es la propia ausencia de
+canal en compilaciones de código).
 
 ## Ventanas nativas
 
