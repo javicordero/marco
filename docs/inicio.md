@@ -8,13 +8,14 @@ contexto. Véanse [decisiones](decisiones.md), [pruebas](pruebas.md),
 ## 1. Encargo
 
 - **Nombre oficial:** Marco, provisional y pendiente de confirmar.
-- **Repositorio:** `javicordero/marco`, privado.
+- **Repositorio:** `javicordero/marco`, público desde el 2026-12-19 (beta 0.2.0-beta.2).
 - **Objetivo:** ver imágenes locales en Linux, incluidas las capturas que genera
   Capturador, sin depender de otra aplicación.
-- **Plataformas:** Linux. El equipo de referencia usa KDE Plasma con Wayland; X11
-  está por confirmar.
+- **Plataformas:** Linux y Windows (beta 0.2.0-beta.2). El equipo de referencia
+  usa KDE Plasma con Wayland; X11 está por confirmar y Windows 11 x64 es el
+  objetivo declarado, pendiente de la primera comprobación física.
 - **Identificador web:** `marco` (#008), reservado. Ficha en la guía común.
-- **Estado:** visor 0.2.0-beta.1 funcional en Linux Wayland, revisión de Rune
+- **Estado:** visor 0.2.0-beta.2 público para Linux x86_64 y Windows x64, revisión de Rune
   `a32440d`. Implementados los doce flujos y, después, el reconocimiento de
   texto (OCR) con motor embebido en el binario; ver los límites de las pruebas.
 
@@ -208,6 +209,10 @@ Commit inicial publicado: `734d110` (`chore: prepare Marco image viewer project`
 - Pruebas y límites: [matriz de aceptación](pruebas.md). Falta la comprobación
   humana en Plasma desbloqueada, con una captura nueva y periféricos físicos.
 - Web: dar de alta `marco` (#008) en ambas traducciones, publicar el icono
-  y activar las series del catálogo. Después importar el PNG oficial en la
-  aplicación, lanzador y cabecera de ambos README y regenerar los mapas.
-- Mantener privado `javicordero/marco`. No enlazarlo desde el sitio público.
+  y activar las series del catálogo. El PNG oficial ya está importado en la
+  aplicación (icono de ventana y lanzador) y en la cabecera de ambos README.
+- Público desde la 0.2.0-beta.2 (2026-12-19), con instalador de Windows y los
+  cuatro canales de descarga de Capturador (`.exe`, `.deb`, tarball y AppImage) en
+  pre-release, sin canal firmado. Enlazarlo desde el sitio público queda a
+  decisión editorial. La ficha `projects/marco` se actualiza aparte: Windows pasa
+  a `active` solo con la publicación verificada.

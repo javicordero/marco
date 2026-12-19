@@ -3,8 +3,9 @@
 Las [referencias de fase 1](inicio.md#3-referencias) se contrastaron con el
 código de qView, Loupe, swayimg y Capturador. No se reutiliza el código de los
 visores. Alcance: una ventana por lanzamiento, ver y recorrer imágenes locales.
-Marco es provisional, el repositorio sigue privado. No se asigna una licencia
-de distribución sin confirmación del titular.
+Marco es provisional. El repositorio se hizo público el 2026-12-19 y la
+distribución se publica bajo licencia MIT, confirmada por el titular ese
+mismo día (véase `LICENSE` en la raíz).
 
 ## De la ruta al último dibujo
 

@@ -1,7 +1,9 @@
 [package]
 name = "marco"
-version = "0.2.0-beta.1"
+version = "0.2.0-beta.2"
 edition = "2024"
+license = "MIT"
+repository = "https://github.com/javicordero/marco"
 
 [dependencies]
 rune-updater = { path = "vendor/rune-updater" }

@@ -1,9 +1,11 @@
 name: CI
 
-# Windows verification for Marco (prepares the Capturador-style Windows
-# distribution without publishing anything): compile for MSVC x64 on a real
-# Windows runner, run the test suite, measure marco.exe and upload it as an
-# internal verification artifact (not a release). See docs/windows-ocr.md.
+# Windows verification for Marco: compile for MSVC x64 on a real Windows
+# runner, run the test suite, measure marco.exe, compile the Inno installer
+# (packaging/build-installer.ps1) and upload both as internal verification
+# artifacts (not a release). Linux also builds the tarball, .deb and
+# AppImage packages on the Ubuntu 24.04 (glibc 2.39) baseline. See
+# docs/windows-ocr.md and packaging/README.md.
 on:
   push:
     branches: [main, "feat/windows-ocr-embedded", "feat/windows-ocr-integration"]
@@ -49,14 +51,99 @@ jobs:
           "SHA-256: $hash" | Out-File -Append $env:GITHUB_STEP_SUMMARY
           Write-Host "marco.exe: $($exe.Length) bytes, SHA-256 $hash"
 
+      - name: Check DLL dependencies (VC++ runtime)
+        shell: pwsh
+        run: |
+          $dumpbin = Get-Command dumpbin -ErrorAction SilentlyContinue
+          if (-not $dumpbin) {
+            $candidate = Get-ChildItem "${env:ProgramFiles}\Microsoft Visual Studio" -Recurse -Filter dumpbin.exe -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match '\\HostX64\\x64\\' } | Select-Object -First 1
+            if ($candidate) { $dumpbin = $candidate.FullName }
+          }
+          if ($dumpbin) {
+            $path = if ($dumpbin -is [string]) { $dumpbin } else { $dumpbin.Source }
+            $deps = & $path /dependents target\release\marco.exe
+            $deps | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            $deps
+          } else {
+            Write-Host 'dumpbin no encontrado; no se registran las dependencias DLL.'
+          }
+
+      - name: Build installer (Inno Setup, verification only)
+        run: ./packaging/build-installer.ps1 -SkipBuild
+
       - name: Stage portable artifact
         shell: pwsh
         run: |
           New-Item -ItemType Directory dist -Force | Out-Null
           Copy-Item target\release\marco.exe dist\marco.exe
+          Copy-Item packaging\out\*.exe dist\
 
       - uses: actions/upload-artifact@v4
         with:
           name: marco-windows-x86_64
           path: dist/
+          if-no-files-found: error
+
+  linux-package:
+    name: Linux packaging (tarball, .deb and AppImage)
+    # Pin the glibc baseline independently of the development machine
+    # (Arch ships a much newer glibc than the release target).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libxkbcommon-dev libwayland-dev cmake build-essential \
+            desktop-file-utils
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build portable tarball
+        run: bash packaging/linux/build-tarball.sh
+
+      - name: Build Debian package
+        run: bash packaging/linux/build-deb.sh --skip-build
+
+      - name: Download AppImage tools
+        # Same pinned tools and strip workaround as the release workflow.
+        run: |
+          set -eu
+          tools="$RUNNER_TEMP/appimage-tools"
+          mkdir -p "$tools"
+          cd "$tools"
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20251107-1/linuxdeploy-x86_64.AppImage
+          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x linuxdeploy-x86_64.AppImage appimagetool-x86_64.AppImage
+          ./linuxdeploy-x86_64.AppImage --appimage-extract >/dev/null
+          cp "$(command -v strip)" squashfs-root/usr/bin/strip
+          printf '#!/bin/sh\nexec "%s/appimagetool-x86_64.AppImage" --appimage-extract-and-run "$@"\n' "$tools" > appimagetool
+          chmod +x appimagetool squashfs-root/usr/bin/linuxdeploy
+          echo "LINUXDEPLOY=$tools/squashfs-root/usr/bin/linuxdeploy" >> "$GITHUB_ENV"
+          echo "APPIMAGETOOL=$tools/appimagetool" >> "$GITHUB_ENV"
+
+      - name: Build AppImage
+        run: bash packaging/linux/build-appimage.sh --skip-build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marco-linux-packages
+          path: |
+            packaging/linux/out/*.tar.gz
+            packaging/linux/out/*.deb
+            packaging/linux/out/*.AppImage
           if-no-files-found: error

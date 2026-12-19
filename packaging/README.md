@@ -1,0 +1,78 @@
+# Empaquetado y distribución
+
+Marco sigue el patrón común de la suite (véase la guía compartida,
+`standards/distribucion.md`): versión única desde `Cargo.toml`, instalador
+Inno por usuario en Windows y, en Linux, `.deb` para Debian/Ubuntu, tarball
+por usuario y AppImage portable. La release publica un único `SHA256SUMS`
+consolidado; los `<artefacto>.sha256` que emiten los scripts locales no se
+publican en la release.
+
+| Canal | Artefacto | Actualizador propio |
+|---|---|---|
+| Windows x64 | `Marco-<versión>-x64-setup.exe` (Inno por usuario, sin firma Authenticode) | Solo estable, vía el `.bin` firmado que publica la release |
+| Debian/Ubuntu amd64 | `marco_<versión~>-1_amd64.deb` (`~` en pre-releases, p. ej. `0.2.0~beta.2-1`) | No: actualiza `apt` |
+| Linux x86_64 | `Marco-<versión>-x86_64.tar.gz` (por usuario, `~/.local`) | Solo estable, vía el `.bin` firmado |
+| Linux x86_64 | `Marco-<versión>-x86_64.AppImage` (portable, actualización manual) | No: se descarga la versión nueva |
+
+Las pre-releases publican solo los cuatro artefactos de usuario con
+`SHA256SUMS`, sin `.bin`: el canal firmado (`<app>-<plataforma>-x86_64.bin`
++ `.update`) es solo del canal estable. Esa es la misma regla que aplica
+Capturador.
+
+## Windows
+
+```powershell
+cargo build --release --locked
+.\packaging\build-installer.ps1   # runtime VC++ + ISCC
+# o, con el binario ya compilado:
+.\packaging\build-installer.ps1 -SkipBuild
+```
+
+- Inno Setup 6.3+ y un MSVC x64 con el runtime VC++ presente (las DLL
+  `MSVCP140.dll`, `VCRUNTIME140.dll` y `VCRUNTIME140_1.dll` se copian desde
+  `System32` a `packaging\redist\` y el instalador las deja junto a
+  `marco.exe`; el OCR C++ enlaza con `/MD`, así que sin ellas el ejecutable
+  no arranca en un Windows limpio). Pasa `-RedistDir <carpeta>` si están en
+  otro sitio.
+- Instala en `%LOCALAPPDATA%\Programs\marco` (minúscula: es la ruta que
+  espera el actualizador), sin UAC, sin asociaciones de archivos y sin
+  cambios de PATH. Sin firma Authenticode: puede aparecer el aviso de
+  SmartScreen.
+- El icono del ejecutable lo embebe `build.rs` (`packaging\windows\marco.rc`
+  + `marco.ico`, generados por `packaging\icons\build-icons.py`); sin
+  Windows SDK el ejecutable queda sin icono pero el instalador conserva el
+  suyo.
+- Al desinstalar se limpian solo los archivos conocidos de
+  `.marco-updates`; los datos de `%LOCALAPPDATA%\marco` permanecen.
+
+## Linux
+
+Base de compilación de la release: Ubuntu 24.04 (glibc 2.39 o posterior).
+Compilar en una distro más nueva sube el suelo de glibc del binario: el
+`.deb` lo deriva con `readelf` y el tarball/AppImage lo heredan.
+
+```sh
+bash packaging/linux/build-tarball.sh   # compila y empaqueta
+bash packaging/linux/build-deb.sh --skip-build
+bash packaging/linux/build-appimage.sh --skip-build
+```
+
+El AppImage necesita `linuxdeploy` y `appimagetool` en `PATH` (o las
+variables `LINUXDEPLOY`/`APPIMAGETOOL`); el workflow de release descarga
+las herramientas fijadas en `capturador` (linuxdeploy
+`1-alpha-20251107-1`). Con `--appdir-only` el script de AppImage solo
+prepara el `AppDir`, sin empaquetar las bibliotecas.
+
+Dependencias en ejecución: el binario solo enlaza directamente libc,
+libstdc++ y libgcc_s (el OCR va enlazado en estático dentro del binario);
+Rune carga por `dlopen` libxkbcommon, libwayland-client, libxcb y Vulkan.
+El `.deb` lo declara en `Depends`/`Recommends`; el tarball no resuelve
+nada (mismo sistema de bibliotecas), y el AppImage empaqueta las
+bibliotecas con `linuxdeploy`.
+
+## Iconos
+
+Fuente única: `packaging/icons/marco-36x32.png` (copia exacta del icono
+oficial de la ficha del proyecto). `python3 packaging/icons/build-icons.py`
+regenera `packaging\windows\marco.ico`, los PNG hicolor de
+`packaging\linux\icons\` y el SVG, sin dependencias externas.

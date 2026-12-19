@@ -1,0 +1,34 @@
+Marco — componentes de terceros
+===============================
+
+Marco se distribuye bajo la licencia MIT (véase LICENSE). Incluye el código
+y las bibliotecas siguientes; los textos completos de las licencias de los
+componentes principales van en la carpeta licenses\ junto a este archivo
+cuando el instalador o el paquete los incluye.
+
+| Componente | Versión | Licencia |
+|---|---|---|
+| Rune | rev. a32440d3cf787e90bb9eafcf6618ea1b67eadfac | MIT (Anomaly) |
+| rune-updater (vendor) | en este repositorio | MIT |
+| image | 0.25.10 | MIT OR Apache-2.0 |
+| png | 0.18.1 | MIT OR Apache-2.0 |
+| zune-jpeg | 0.5.15 | MIT OR Apache-2.0 OR Zlib |
+| flate2 | 1.1.11 | MIT OR Apache-2.0 (miniz_oxide: MIT OR Apache-2.0 OR Zlib) |
+| sha2 | 0.10 | MIT OR Apache-2.0 |
+| kreuzberg-tesseract | 1.0.0-rc.1 | MIT |
+| Tesseract OCR (compilado desde su fuente, enlazado en estático) | 5.5.1 | Apache-2.0 |
+| Leptonica (compilado desde su fuente, enlazado en estático) | 1.86.0 | BSD de dos cláusulas |
+| tessdata_fast (spa, eng; embebidos en el binario) | — | Apache-2.0 |
+| windows-sys (solo Windows, transitiva de Rune) | 0.61.x | MIT OR Apache-2.0 |
+| Inno Setup | 6.3+ (solo compilación del instalador) | Licencia propia de Inno Setup; no es dependencia de ejecución |
+
+En Windows, el instalador incluye además, junto a marco.exe, las DLL
+redistribuibles del runtime C/C++ de Microsoft (MSVCP140.dll,
+VCRUNTIME140.dll y VCRUNTIME140_1.dll) procedentes del redistributable
+oficial de Microsoft, para que el ejecutable arranque sin exigir una
+instalación previa del VC++ Redistributable. Su redistribución está permitida
+por la licencia del redistributable de Microsoft.
+
+Los textos íntegros de Apache-2.0 y de la licencia BSD de Leptonica se
+conservan en los archivos de licencia del proyecto de cada componente; este
+resumen no los sustituye.
