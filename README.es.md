@@ -105,7 +105,7 @@ Mediciones en el equipo de referencia, con las presentaciones tomadas en una sal
 | Pantalla completa / salir | `F11` / `Esc` |
 | Cerrar Marco | `Ctrl+W` o `Ctrl+Q` |
 
-El botón del tema alterna Sistema, Oscuro y Claro; el botón de idioma, entre ES y EN. Marco guarda esas preferencias mínimas —y los idiomas del reconocimiento de texto— en tu equipo. Si un archivo está dañado o no se puede leer, la imagen anterior sigue visible y el motivo aparece bajo la ventana.
+El botón del tema alterna Sistema, Oscuro y Claro; el botón de idioma, entre ES y EN. Marco guarda esas preferencias mínimas en tu equipo; el reconocimiento de texto funciona siempre en español e inglés. Si un archivo está dañado o no se puede leer, la imagen anterior sigue visible y el motivo aparece bajo la ventana.
 
 ## Privacidad y documentación
 

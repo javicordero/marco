@@ -1,4 +1,3 @@
-use crate::settings::OcrLangs;
 use crate::{Camera, Failure, State, camera::Viewport, load, name};
 use rune::{
     Color, Cx, El, FileDialogOptions, Key, KeyEvent, Phase, ScrollSpec, Tx, col, el, row, text,
@@ -17,10 +16,6 @@ enum Action {
     Ocr,
     OcrCopy,
     OcrClose,
-    Settings,
-    OcrLang(OcrLangs),
-    UpdateCheck,
-    UpdateAuto,
 }
 
 impl State {
@@ -28,9 +23,6 @@ impl State {
         if self.spanish { es } else { en }
     }
     fn act(&mut self, a: Action, tx: &mut Tx) {
-        if matches!(a, Action::Open | Action::Previous | Action::Next) {
-            self.settings_open = false;
-        }
         match a {
             Action::Open => {
                 let mut options = FileDialogOptions::new()
@@ -87,28 +79,6 @@ impl State {
                 };
                 self.save_settings();
             }
-            Action::Settings => self.settings_open = !self.settings_open,
-            Action::OcrLang(langs) => {
-                if langs != self.ocr_langs {
-                    self.ocr_langs = langs;
-                    // Results and the reopen shortcut belong to the old
-                    // language set; abandon anything still running.
-                    self.ocr_last = None;
-                    self.ocr = None;
-                    self.ocr_in_flight = None;
-                    self.save_settings();
-                }
-            }
-            Action::UpdateCheck => {
-                if rune_updater::status().is_some() {
-                    rune_updater::request(rune_updater::Action::Check);
-                }
-            }
-            Action::UpdateAuto => {
-                if let Some(status) = rune_updater::status() {
-                    rune_updater::request(rune_updater::Action::Automatic(!status.automatic));
-                }
-            }
         }
     }
     fn status(&self) -> String {
@@ -144,10 +114,6 @@ impl State {
 }
 
 pub fn key(s: &mut State, e: &KeyEvent, tx: &mut Tx) -> bool {
-    if matches!(e.key, Key::Escape) && s.settings_open {
-        s.settings_open = false;
-        return true;
-    }
     let action = match &e.key {
         Key::Command('o') => Action::Open,
         Key::Command('t') => Action::Ocr,
@@ -372,30 +338,6 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     if let Some(pill) = update_pill(s, accent) {
         bar = bar.child(pill);
     }
-    let gear = el()
-        .key("settings")
-        .size(28., 28.)
-        .center()
-        .radius(8.)
-        .role("button")
-        .label(s.tr("Ajustes", "Settings"))
-        .help(s.tr("Ajustes", "Settings"))
-        .focusable(true)
-        .focus_ring(2., 2., accent)
-        .fill(if s.settings_open {
-            accent.alpha(0.25)
-        } else {
-            Color::TRANSPARENT
-        })
-        .hover_fill(hover)
-        .press_fill(hover)
-        .child(
-            text("⚙")
-                .font(rune::TextStyle::new(15., 500.))
-                .color(if s.settings_open { accent } else { ink }),
-        )
-        .on_press_tx(|s: &mut State, tx| s.act(Action::Settings, tx));
-    bar = bar.child(gear);
     let panel_h = if s.ocr.is_some() { 176. } else { 0. };
     let area = [w, (h - 86. - panel_h).max(1.)];
     let mut canvas = col()
@@ -577,187 +519,11 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                     ),
             )
     });
-    // Settings popover: Marco has only a few real options (OCR
-    // languages and the update channel state), so instead of a full
-    // sectioned panel like Cacharrito/Capturador it is a minimal
-    // surface anchored under the gear, mirroring Cacharrito's
-    // updates section rows (phase + version, check now, automatic).
-    let popover = if s.settings_open {
-        let pop_w = (w - 16.).min(308.);
-        let pop_h = if rune_updater::status().is_some() {
-            164.
-        } else {
-            150.
-        };
-        let seg_button =
-            |id: &'static str, caption: &str, label: &str, langs: OcrLangs, width: f32| {
-                let active = s.ocr_langs == langs;
-                el().key(id)
-                    .size(width, 28.)
-                    .center()
-                    .radius(8.)
-                    .role("button")
-                    .label(label)
-                    .help(label)
-                    .focusable(true)
-                    .focus_ring(2., 2., accent)
-                    .fill(if active { accent } else { hover })
-                    .hover_fill(if active { ink } else { surface })
-                    .press_fill(if active { ink } else { surface })
-                    .child(
-                        text(caption)
-                            .font(rune::TextStyle::new(13., 500.))
-                            .color(if active { surface } else { ink }),
-                    )
-                    .on_press_tx(move |s: &mut State, tx| s.act(Action::OcrLang(langs), tx))
-            };
-        let row_label = |caption: &str, width: f32| {
-            text(caption)
-                .font(rune::TextStyle::new(13., 500.))
-                .color(ink)
-                .w(width)
-                .truncate()
-                .help(caption.to_owned())
-        };
-        let mut pop = col()
-            .key("settings-panel")
-            .absolute((w - pop_w - 8.).max(8.), 56.)
-            .size(pop_w, pop_h)
-            .fill(surface)
-            .radius(10.)
-            .child(
-                row()
-                    .size(pop_w, 36.)
-                    .center()
-                    .gap(8.)
-                    .child(
-                        text(s.tr("Ajustes", "Settings"))
-                            .key("settings-title")
-                            .font(rune::TextStyle::new(13., 600.))
-                            .color(ink)
-                            .w(pop_w - 52.)
-                            .truncate()
-                            .help(s.tr("Ajustes", "Settings")),
-                    )
-                    .child(panel_button(
-                        "settings-close",
-                        "×",
-                        s.tr("Cerrar", "Close"),
-                        Action::Settings,
-                        36.,
-                    )),
-            )
-            .child(
-                row()
-                    .size(pop_w, 38.)
-                    .center()
-                    .gap(6.)
-                    .child(row_label(s.tr("Idioma del OCR", "OCR language"), 112.))
-                    .child(seg_button(
-                        "ocr-lang-es",
-                        "ES",
-                        s.tr("Reconocer en español", "Recognize in Spanish"),
-                        OcrLangs::Es,
-                        44.,
-                    ))
-                    .child(seg_button(
-                        "ocr-lang-en",
-                        "EN",
-                        s.tr("Reconocer en inglés", "Recognize in English"),
-                        OcrLangs::En,
-                        44.,
-                    ))
-                    .child(seg_button(
-                        "ocr-lang-both",
-                        s.tr("ES+EN", "ES+EN"),
-                        s.tr("Español e inglés", "Spanish and English"),
-                        OcrLangs::Both,
-                        60.,
-                    )),
-            );
-        match rune_updater::status() {
-            Some(status) => {
-                let phase = match status.phase {
-                    rune_updater::Phase::Idle => s.tr("Actualizaciones", "Updates"),
-                    rune_updater::Phase::Checking => "…",
-                    rune_updater::Phase::Current => "✓",
-                    rune_updater::Phase::Ready => "⬆",
-                    rune_updater::Phase::Error => "!",
-                };
-                let version = rune_updater::ready()
-                    .map(|v| v.to_string())
-                    .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_owned());
-                let phase_label = format!("{phase} · {version}");
-                pop = pop
-                    .child(
-                        row()
-                            .size(pop_w, 38.)
-                            .center()
-                            .gap(6.)
-                            .child(
-                                text(&phase_label)
-                                    .key("update-phase")
-                                    .font(rune::TextStyle::new(13., 500.))
-                                    .color(ink)
-                                    .w(150.)
-                                    .truncate()
-                                    .help(phase_label.clone()),
-                            )
-                            .child(panel_button(
-                                "update-check",
-                                s.tr("Buscar ahora", "Check now"),
-                                s.tr("Buscar ahora", "Check now"),
-                                Action::UpdateCheck,
-                                104.,
-                            )),
-                    )
-                    .child(
-                        row()
-                            .size(pop_w, 38.)
-                            .center()
-                            .gap(6.)
-                            .child(row_label(
-                                s.tr("Buscar automáticamente", "Check automatically"),
-                                190.,
-                            ))
-                            .child(panel_button(
-                                "update-auto",
-                                if status.automatic {
-                                    s.tr("Sí", "Yes")
-                                } else {
-                                    s.tr("No", "No")
-                                },
-                                s.tr("Buscar automáticamente", "Check automatically"),
-                                Action::UpdateAuto,
-                                56.,
-                            )),
-                    );
-            }
-            None => {
-                pop = pop.child(
-                    text(s.tr(
-                        "Esta compilación no tiene canal de actualización: actualiza con «git pull» y recompila.",
-                        "This build has no update channel: update with \"git pull\" and rebuild.",
-                    ))
-                    .key("settings-updates-hint")
-                    .font(rune::TextStyle::new(13., 500.))
-                    .color(ink)
-                    .w(pop_w - 24.),
-                );
-            }
-        }
-        Some(pop)
-    } else {
-        None
-    };
     let mut root = col().size(w, h).fill(bg).child(bar).child(canvas);
     if let Some(panel) = panel_el {
         root = root.child(panel);
     }
     root = root.child(footer);
-    if let Some(pop) = popover {
-        root = root.child(pop);
-    }
     root.on_drop_files(|s: &mut State, files, _| {
         if let Some(file) = files.first() {
             s.open(file.clone())

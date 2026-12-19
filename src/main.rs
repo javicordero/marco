@@ -9,7 +9,7 @@ mod ui;
 use camera::Camera;
 use load::Failure;
 use rune::{App, AppHandle, AppSpec, Tx};
-use settings::{OcrLangs, Settings, ThemeChoice};
+use settings::{Settings, ThemeChoice};
 use std::{
     path::{Path, PathBuf},
     sync::mpsc::{Receiver, Sender, channel},
@@ -31,12 +31,9 @@ struct State {
     trace: Option<Instant>,
     generation: u64,
     ocr: Option<OcrPanel>,
-    /// Languages of the job currently outstanding on the worker.
-    /// Replies that do not match are stale (the selection changed, or
-    /// the job was abandoned) and are discarded without effects.
-    ocr_in_flight: Option<OcrLangs>,
-    ocr_langs: OcrLangs,
-    settings_open: bool,
+    /// Whether an OCR job is currently outstanding on the worker.
+    /// A reply with no job outstanding is stale and discarded.
+    ocr_in_flight: bool,
     ocr_tx: Option<Sender<OcrJob>>,
     ocr_last: Option<(u64, String)>,
 }
@@ -46,7 +43,6 @@ struct OcrJob {
     width: u32,
     height: u32,
     generation: u64,
-    langs: OcrLangs,
     handle: AppHandle<State>,
 }
 
@@ -55,7 +51,6 @@ struct OcrJob {
 /// is dropped (application shutdown).
 fn ocr_worker(rx: Receiver<OcrJob>) {
     let mut recognizer: Option<ocr::Recognizer> = None;
-    let mut current: Option<OcrLangs> = None;
     let mut cache = ocr::ResultCache::new();
     while let Ok(job) = rx.recv() {
         let OcrJob {
@@ -63,7 +58,6 @@ fn ocr_worker(rx: Receiver<OcrJob>) {
             width,
             height,
             generation,
-            langs,
             handle,
         } = job;
         let mut poisoned = false;
@@ -75,14 +69,13 @@ fn ocr_worker(rx: Receiver<OcrJob>) {
                 Some(expected) if width > 0 && height > 0 && rgba.len() >= expected => {}
                 _ => return Err(ocr::OcrError::Engine),
             }
-            let key = ocr::cache_key(&rgba, width, height, langs);
+            let key = ocr::cache_key(&rgba, width, height);
             if let Some(text) = cache.get(&key) {
                 return Ok(text);
             }
-            if recognizer.is_none() || current != Some(langs) {
+            if recognizer.is_none() {
                 let dir = ocr::cache_dir().ok_or(ocr::OcrError::Data)?;
-                recognizer = Some(ocr::Recognizer::new_with(&dir, langs)?);
-                current = Some(langs);
+                recognizer = Some(ocr::Recognizer::new(&dir)?);
             }
             let gray = ocr::to_gray(&rgba);
             let text = recognizer
@@ -99,9 +92,8 @@ fn ocr_worker(rx: Receiver<OcrJob>) {
         if poisoned {
             // Drop a possibly inconsistent engine; the next job recreates it.
             recognizer = None;
-            current = None;
         }
-        handle.update(move |s, _tx| s.finish_ocr(generation, langs, result));
+        handle.update(move |s, _tx| s.finish_ocr(generation, result));
     }
 }
 
@@ -131,7 +123,6 @@ impl State {
         Settings {
             spanish: Some(self.spanish),
             theme: Some(ThemeChoice::from_dark(self.dark)),
-            ocr_langs: self.ocr_langs,
         }
     }
     fn save_settings(&self) {
@@ -219,7 +210,7 @@ impl State {
         }
     }
     fn start_ocr(&mut self) {
-        if self.ocr_in_flight.is_some() {
+        if self.ocr_in_flight {
             return;
         }
         let Some(frame) = self.picture.as_ref().map(|(_, f)| f) else {
@@ -252,8 +243,7 @@ impl State {
             return;
         };
         let rgba = frame.pixels.rgba();
-        let langs = self.ocr_langs;
-        self.ocr_in_flight = Some(langs);
+        self.ocr_in_flight = true;
         self.ocr = Some(OcrPanel {
             running: true,
             ..Default::default()
@@ -265,7 +255,7 @@ impl State {
                 .name("marco-ocr".into())
                 .spawn(move || ocr_worker(rx));
             if spawned.is_err() {
-                self.ocr_in_flight = None;
+                self.ocr_in_flight = false;
                 self.ocr = Some(OcrPanel {
                     failure: Some(ocr::OcrError::Engine),
                     ..Default::default()
@@ -279,34 +269,26 @@ impl State {
             width,
             height,
             generation,
-            langs,
             handle,
         };
         if self.ocr_tx.as_ref().unwrap().send(job).is_err() {
             self.ocr_tx = None;
-            self.ocr_in_flight = None;
+            self.ocr_in_flight = false;
             self.ocr = Some(OcrPanel {
                 failure: Some(ocr::OcrError::Engine),
                 ..Default::default()
             });
         }
     }
-    fn finish_ocr(
-        &mut self,
-        generation: u64,
-        langs: OcrLangs,
-        result: Result<String, ocr::OcrError>,
-    ) {
-        // Only the reply to the job currently outstanding applies; a
-        // reply for languages abandoned while running is dropped whole.
-        if self.ocr_in_flight != Some(langs) {
+    fn finish_ocr(&mut self, generation: u64, result: Result<String, ocr::OcrError>) {
+        // Only the reply to the job currently outstanding applies.
+        if !self.ocr_in_flight {
             return;
         }
-        self.ocr_in_flight = None;
-        // Discard results for a picture that is no longer shown, for a
-        // language selection changed meanwhile, and results whose
-        // panel was closed while the worker ran.
-        if generation != self.generation || langs != self.ocr_langs {
+        self.ocr_in_flight = false;
+        // Discard results for a picture that is no longer shown, and
+        // results whose panel was closed while the worker ran.
+        if generation != self.generation {
             return;
         }
         // Cache by generation even if the panel was closed meanwhile;
@@ -365,7 +347,6 @@ fn main() {
             handle: Some(handle),
             spanish: settings::resolve_spanish(persisted.spanish, lang.starts_with("es")),
             dark: settings::resolve_theme(persisted.theme, env_dark),
-            ocr_langs: persisted.ocr_langs,
             trace,
             ..Default::default()
         };

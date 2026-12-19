@@ -18,11 +18,12 @@ tests y eventos del `Runtime` de Rune. `ui::tests::contrast` mide la luminancia
 de los pares utilizados, antes del suavizado. No verifica la locución de un
 lector de pantalla. Los ajustes persistidos tienen pruebas propias en
 `src/settings.rs` (valores por defecto, precedencia fichero/entorno,
-ida y vuelta con claves desconocidas, guardado en directorio temporal), la
-clave de caché de OCR depende del conjunto de idiomas, y el popover de
-ajustes con el interruptor de idioma de OCR se prueba con eventos del
-`Runtime` (sin red: el actualizador simulado es la propia ausencia de
-canal en compilaciones de código).
+ida y vuelta con claves desconocidas —incluida una heredada `ocr_langs`
+ignorada—, guardado en directorio temporal) y la clave de caché de OCR.
+La ausencia del engranaje ⚙ y de su popover de ajustes en la barra
+superior se prueba con eventos del `Runtime`
+(`no_settings_gear_or_popover_in_top_bar` y `narrow_toolbar_and_languages`),
+con el botón «Texto» presente; el OCR es siempre ES+EN.
 
 ## Ventanas nativas
 

@@ -3,7 +3,6 @@
 //! the user cache on first use. Nothing is installed on the system and
 //! nothing is downloaded at runtime.
 
-use crate::settings::OcrLangs;
 use sha2::{Digest, Sha256};
 use std::{
     collections::VecDeque,
@@ -18,17 +17,15 @@ const ENG_TRAINEDDATA_GZ: &[u8] = include_bytes!("../assets/tessdata/eng.trained
 // against the extracted data before use.
 const SPA_SHA256: &str = "6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464";
 const ENG_SHA256: &str = "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2";
+/// The one recognition configuration: Spanish+English (the language
+/// selection UI was retired with the settings gear, 2026-12-19).
+const OCR_LANG_CODE: &str = "spa+eng";
+
 /// Tag identifying the recognition configuration in result-cache keys:
 /// engine/language version plus the grayscale conversion. Bump it whenever
 /// the configuration changes so stale in-memory results are never reused.
-/// The selected languages are part of the tag, so switching them can never
-/// serve a result produced with a different language set.
-fn config_tag(langs: OcrLangs) -> Vec<u8> {
-    format!(
-        "marco-ocr-v1|{}|oem=default|psm=auto|gray=luma601",
-        langs.code()
-    )
-    .into_bytes()
+fn config_tag() -> Vec<u8> {
+    format!("marco-ocr-v1|{OCR_LANG_CODE}|oem=default|psm=auto|gray=luma601").into_bytes()
 }
 const CACHE_MAX_ENTRIES: usize = 4;
 const CACHE_MAX_BYTES: usize = 1 << 20;
@@ -160,9 +157,9 @@ pub fn to_gray(rgba: &[u8]) -> Vec<u8> {
 /// Key for the in-memory result cache: SHA-256 over the configuration tag,
 /// the dimensions and the full RGBA content. Orientation is already applied
 /// to the pixels before this point, so it is covered by the content hash.
-pub fn cache_key(rgba: &[u8], width: u32, height: u32, langs: OcrLangs) -> [u8; 32] {
+pub fn cache_key(rgba: &[u8], width: u32, height: u32) -> [u8; 32] {
     let mut hasher = Sha256::new();
-    hasher.update(config_tag(langs));
+    hasher.update(config_tag());
     hasher.update(width.to_le_bytes());
     hasher.update(height.to_le_bytes());
     hasher.update(rgba);
@@ -221,22 +218,13 @@ pub struct Recognizer {
 
 impl Recognizer {
     /// Extract/verify the embedded data under `dir` and initialize the
-    /// engine for `langs` (both embedded files are extracted either way,
-    /// so switching the selection needs no further data preparation).
-    pub fn new_with(dir: &Path, langs: OcrLangs) -> Result<Self, OcrError> {
+    /// engine for Spanish+English (always; no language selection UI).
+    pub fn new(dir: &Path) -> Result<Self, OcrError> {
         let datapath = ensure_tessdata(dir)?;
         let api = kreuzberg_tesseract::TesseractAPI::new();
-        api.init(&datapath, langs.code())
+        api.init(&datapath, OCR_LANG_CODE)
             .map_err(|_| OcrError::Engine)?;
         Ok(Self { api })
-    }
-
-    /// Initialize for Spanish+English (the historical default).
-    /// Test-only shortcut; the UI worker calls new_with with the
-    /// persisted selection.
-    #[cfg(test)]
-    pub fn new(dir: &Path) -> Result<Self, OcrError> {
-        Self::new_with(dir, OcrLangs::Both)
     }
 
     /// Recognize text in a single-channel luma image. Returns the
@@ -258,20 +246,10 @@ impl Recognizer {
 
 #[cfg(test)]
 #[test]
-fn cache_key_depends_on_languages() {
+fn cache_key_is_stable_and_content_sensitive() {
     let rgba = vec![0u8; 4];
-    assert_ne!(
-        cache_key(&rgba, 1, 1, OcrLangs::Es),
-        cache_key(&rgba, 1, 1, OcrLangs::En)
-    );
-    assert_ne!(
-        cache_key(&rgba, 1, 1, OcrLangs::Both),
-        cache_key(&rgba, 1, 1, OcrLangs::Es)
-    );
-    assert_eq!(
-        cache_key(&rgba, 1, 1, OcrLangs::Es),
-        cache_key(&rgba, 1, 1, OcrLangs::Es)
-    );
+    assert_eq!(cache_key(&rgba, 1, 1), cache_key(&rgba, 1, 1));
+    assert_ne!(cache_key(&rgba, 1, 1), cache_key(&[1, 0, 0, 0], 1, 1));
 }
 
 #[cfg(test)]

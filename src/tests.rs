@@ -167,7 +167,7 @@ fn narrow_toolbar_and_languages() {
         rt.set_viewport((360., 320.), scale);
         rt.frame(1.);
         for key in [
-            "open", "prev", "next", "fit", "actual", "full", "ocr", "theme", "lang", "settings",
+            "open", "prev", "next", "fit", "actual", "full", "ocr", "theme", "lang",
         ] {
             let ([x, y, w, h], _) = rt.presented(key).unwrap();
             assert!(
@@ -180,6 +180,12 @@ fn narrow_toolbar_and_languages() {
         rt.frame(1.1);
         assert_ne!(old, rt.state.spanish);
     }
+    // The settings gear and its popover were retired (2026-12-19):
+    // no settings surface exists in the top bar, while the OCR
+    // ("Texto") button remains.
+    assert!(rt.presented("settings").is_none());
+    assert!(rt.presented("settings-panel").is_none());
+    assert!(rt.presented("ocr").is_some());
 }
 
 #[test]
@@ -320,9 +326,8 @@ fn ocr_panel_copy_and_stale_result() {
         running: true,
         ..Default::default()
     });
-    rt.state.ocr_in_flight = Some(OcrLangs::Both);
-    rt.state
-        .finish_ocr(generation, OcrLangs::Both, Ok("Hola niño".into()));
+    rt.state.ocr_in_flight = true;
+    rt.state.finish_ocr(generation, Ok("Hola niño".into()));
     assert_eq!(
         rt.state.ocr.as_ref().unwrap().text.as_deref(),
         Some("Hola niño")
@@ -345,14 +350,13 @@ fn ocr_panel_copy_and_stale_result() {
         )
     });
     assert!(rt.state.ocr.is_none());
-    rt.state
-        .finish_ocr(generation, OcrLangs::Both, Ok("viejo".into()));
+    rt.state.finish_ocr(generation, Ok("viejo".into()));
     assert!(rt.state.ocr.is_none());
-    assert_eq!(rt.state.ocr_in_flight, None);
+    assert!(!rt.state.ocr_in_flight);
 }
 
 #[test]
-fn settings_popover_and_ocr_language_switch() {
+fn no_settings_gear_or_popover_in_top_bar() {
     let mut rt = runtime();
     rt.update(|s, tx| {
         s.finish(
@@ -362,47 +366,24 @@ fn settings_popover_and_ocr_language_switch() {
         )
     });
     rt.frame(0.1);
-    assert!(rt.presented("settings-panel").is_none());
-    rt.click("settings");
-    rt.frame(0.2);
-    assert!(rt.presented("settings-panel").is_some());
-    // A source build has no updater configured: the hint replaces the
-    // check/automatic controls (same gate as Cacharrito).
-    assert!(rt.presented("settings-updates-hint").is_some());
-    // Switching the OCR language set applies immediately in state.
-    rt.click("ocr-lang-en");
-    rt.frame(0.3);
-    assert_eq!(rt.state.ocr_langs, OcrLangs::En);
-    // A reply for the abandoned Both set is dropped whole, and a reply
-    // for the current selection fills the panel.
-    rt.state.ocr = Some(OcrPanel {
-        running: true,
-        ..Default::default()
-    });
-    rt.state.ocr_in_flight = Some(OcrLangs::Both);
-    let generation = rt.state.generation;
-    rt.state
-        .finish_ocr(generation, OcrLangs::Both, Ok("stale".into()));
-    assert_eq!(rt.state.ocr.as_ref().unwrap().text, None);
-    assert_eq!(rt.state.ocr_in_flight, None);
-    rt.state.ocr_in_flight = Some(OcrLangs::En);
-    rt.state
-        .finish_ocr(generation, OcrLangs::En, Ok("Hello".into()));
-    assert_eq!(
-        rt.state.ocr.as_ref().unwrap().text.as_deref(),
-        Some("Hello")
-    );
-    assert_eq!(rt.state.ocr_in_flight, None);
-    // Escape closes the popover instead of touching full screen.
-    rt.update(|s, tx| {
-        assert!(ui::key(
-            s,
-            &KeyEvent {
-                key: Key::Escape,
-                mods: Default::default()
-            },
-            tx
-        ))
-    });
-    assert!(!rt.state.settings_open);
+    // No gear, no popover and none of its former controls; the
+    // "Texto" button and the update pill slot are unaffected.
+    for key in [
+        "settings",
+        "settings-panel",
+        "settings-close",
+        "settings-title",
+        "ocr-lang-es",
+        "ocr-lang-en",
+        "ocr-lang-both",
+        "update-check",
+        "update-auto",
+        "settings-updates-hint",
+        "update-phase",
+    ] {
+        assert!(rt.presented(key).is_none(), "{key} must not exist");
+    }
+    assert!(rt.presented("ocr").is_some());
+    assert!(rt.presented("theme").is_some());
+    assert!(rt.presented("lang").is_some());
 }

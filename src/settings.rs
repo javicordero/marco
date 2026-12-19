@@ -6,51 +6,17 @@
 //! has a few real options, so the file is a flat key = "value" subset
 //! written without extra dependencies: unknown lines are ignored and a
 //! missing or unreadable file yields defaults, which preserve the
-//! historical behaviour (detected UI language, system theme,
-//! Spanish+English OCR).
+//! historical behaviour (detected UI language and system theme; the
+//! OCR language set is always Spanish+English, not configurable).
+//! A legacy `ocr_langs` key from the retired settings popover is
+//! ignored on load and dropped on the next save; the user's file and
+//! its `lang`/`theme` values are preserved.
 
 use std::{
     fs,
     io::Write,
     path::{Path, PathBuf},
 };
-
-/// Languages handed to the embedded Tesseract engine.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum OcrLangs {
-    Es,
-    En,
-    #[default]
-    Both,
-}
-
-impl OcrLangs {
-    /// Tesseract language string (spa, eng or spa+eng).
-    pub fn code(self) -> &'static str {
-        match self {
-            Self::Es => "spa",
-            Self::En => "eng",
-            Self::Both => "spa+eng",
-        }
-    }
-
-    fn parse(value: &str) -> Option<Self> {
-        match value {
-            "es" => Some(Self::Es),
-            "en" => Some(Self::En),
-            "both" => Some(Self::Both),
-            _ => None,
-        }
-    }
-
-    fn word(self) -> &'static str {
-        match self {
-            Self::Es => "es",
-            Self::En => "en",
-            Self::Both => "both",
-        }
-    }
-}
 
 /// Theme choice persisted from the bar button: system, dark or light.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -100,7 +66,6 @@ impl ThemeChoice {
 pub struct Settings {
     pub spanish: Option<bool>,
     pub theme: Option<ThemeChoice>,
-    pub ocr_langs: OcrLangs,
 }
 
 /// UI language: persisted choice wins over environment detection.
@@ -146,18 +111,14 @@ pub fn parse(text: &str) -> Settings {
                     settings.theme = Some(theme);
                 }
             }
-            "ocr_langs" => {
-                if let Some(langs) = OcrLangs::parse(value) {
-                    settings.ocr_langs = langs;
-                }
-            }
             _ => {}
         }
     }
     settings
 }
 
-/// Serialize deterministically: explicit choices plus the OCR languages.
+/// Serialize deterministically: only the explicit bar choices
+/// (language and theme).
 pub fn serialize(settings: &Settings) -> String {
     let mut out = String::from("# Marco settings\n");
     if let Some(spanish) = settings.spanish {
@@ -166,7 +127,6 @@ pub fn serialize(settings: &Settings) -> String {
     if let Some(theme) = settings.theme {
         out += &format!("theme = \"{}\"\n", theme.word());
     }
-    out += &format!("ocr_langs = \"{}\"\n", settings.ocr_langs.word());
     out
 }
 
@@ -252,8 +212,6 @@ mod tests {
         let settings = Settings::default();
         assert_eq!(settings.spanish, None);
         assert_eq!(settings.theme, None);
-        assert_eq!(settings.ocr_langs, OcrLangs::Both);
-        assert_eq!(settings.ocr_langs.code(), "spa+eng");
         assert!(!resolve_spanish(None, false));
         assert!(resolve_spanish(None, true));
         assert_eq!(resolve_theme(None, None), None);
@@ -277,26 +235,23 @@ mod tests {
         let settings = Settings {
             spanish: Some(true),
             theme: Some(ThemeChoice::Dark),
-            ocr_langs: OcrLangs::Es,
         };
         let text = serialize(&settings);
         assert!(text.contains("lang = \"es\""));
         assert!(text.contains("theme = \"dark\""));
-        assert!(text.contains("ocr_langs = \"es\""));
+        assert!(!text.contains("ocr_langs"));
         assert_eq!(parse(&text), settings);
         let messy = "future_key = \"x\"\nno equals here\nlang = \"xx\"\nocr_langs = en\n";
         let parsed = parse(messy);
         assert_eq!(parsed.spanish, None);
-        assert_eq!(parsed.ocr_langs, OcrLangs::En);
+        assert_eq!(parsed.theme, None);
+        // A legacy ocr_langs key is ignored (OCR is always ES+EN) and
+        // does not disturb the surviving preferences around it.
+        let legacy = parse("ocr_langs = \"en\"\nlang = \"es\"\ntheme = \"dark\"\n");
+        assert_eq!(legacy.spanish, Some(true));
+        assert_eq!(legacy.theme, Some(ThemeChoice::Dark));
         assert_eq!(parse("theme = light\n").theme, Some(ThemeChoice::Light));
-        assert_eq!(parse("").ocr_langs, OcrLangs::Both);
-    }
-
-    #[test]
-    fn ocr_lang_codes() {
-        assert_eq!(OcrLangs::Es.code(), "spa");
-        assert_eq!(OcrLangs::En.code(), "eng");
-        assert_eq!(OcrLangs::Both.code(), "spa+eng");
+        assert_eq!(parse(""), Settings::default());
     }
 
     #[test]
@@ -307,7 +262,6 @@ mod tests {
         let settings = Settings {
             spanish: Some(false),
             theme: Some(ThemeChoice::Light),
-            ocr_langs: OcrLangs::En,
         };
         save_to(&dir, &settings).unwrap();
         assert_eq!(load_from(&dir), settings);
