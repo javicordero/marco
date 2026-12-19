@@ -39,17 +39,9 @@ The wheel zooms exactly where the cursor points.
 
 I wanted to build something, but I couldn't decide what. Then I thought: why not everything?
 
-An old laptop got a fresh Arch Linux installation. Every missing desktop tool became a chance to build one with Rust and Rune. Marco is project **#003**: it opens the screenshot Capturador leaves behind so you can read it, zoom into the small print and copy its text.
+I started with a bare Arch Linux install and began building every app I needed. Marco became **#003** because Capturador saved screenshots, but nothing opened them: I needed a viewer to read them, zoom into the small print and copy its text.
 
 [Explore My PC, My Software →](https://mypcmysoftware.com/en/)
-
-![The desktop projects, with Marco highlighted](docs/assets/desktop-en.png)
-
-| # | App | From capture to detail |
-|---|---|---|
-| 001 | [Capturador](https://github.com/javicordero/capturador) | Save a screenshot as PNG. |
-| 004 | [Cajonera](https://github.com/javicordero/cajonera) | Find the file in its folder. |
-| **003** | **[Marco](https://github.com/javicordero/marco)** | **Open the PNG, read the small print and copy the text.** |
 
 ## Install with AI
 
@@ -100,10 +92,6 @@ Measurements on the reference machine, with presentations taken on a virtual Way
 [Method, full series and reproduction](docs/rendimiento.md) (Spanish).
 
 ## Shortcuts
-
-With the desktop map open, press `1`, drag to the project cards and press `0` to fit again:
-
-![A light Marco window at actual size, showing part of the project map](docs/assets/detail-en.png)
 
 | Action | Shortcut |
 | --- | --- |

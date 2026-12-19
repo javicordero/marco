@@ -39,17 +39,9 @@ La rueda amplía justo donde apunta el cursor.
 
 Llevaba un tiempo con ganas de desarrollar algo, pero no se me ocurría nada… Entonces se me ocurrió: ¿por qué no todo?
 
-Un portátil antiguo volvió a funcionar con una instalación limpia de Arch Linux. Cada herramienta que faltaba en el escritorio se convirtió en una ocasión para construirla con Rust y Rune. Marco es el proyecto **#003**: abre la captura que deja Capturador para leerla, ampliar la letra pequeña y copiar su texto.
+Instalé un Arch Linux vacío y empecé a desarrollar cada aplicación que necesitaba. Marco se convirtió en el proyecto **#003** porque Capturador guardaba capturas, pero nada las abría: necesitaba un visor para leerlas, ampliar la letra pequeña y copiar su texto.
 
 [Descubre My PC, My Software →](https://mypcmysoftware.com/)
-
-![Los proyectos del escritorio, con Marco destacado](docs/assets/desktop-es.png)
-
-| # | Aplicación | De la captura al detalle |
-|---|---|---|
-| 001 | [Capturador](https://github.com/javicordero/capturador) | Guarda una captura en PNG. |
-| 004 | [Cajonera](https://github.com/javicordero/cajonera) | Localiza el archivo en la carpeta. |
-| **003** | **[Marco](https://github.com/javicordero/marco)** | **Abre el PNG, lee la letra pequeña y copia el texto.** |
 
 ## Instalar con IA
 
@@ -100,10 +92,6 @@ Mediciones en el equipo de referencia, con las presentaciones tomadas en una sal
 [Método, series completas y reproducción](docs/rendimiento.md).
 
 ## Atajos
-
-Con el mapa abierto, pulsa `1`, arrastra hasta las tarjetas de proyectos y pulsa `0` para volver a ajustar:
-
-![Ventana clara de Marco al 100 % con un detalle del mapa de proyectos](docs/assets/detail-es.png)
 
 | Acción | Atajo |
 | --- | --- |
