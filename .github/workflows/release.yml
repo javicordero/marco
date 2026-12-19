@@ -44,6 +44,7 @@ jobs:
   build:
     if: github.event_name == 'push' || !inputs.verify_only
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: ubuntu-24.04
@@ -79,7 +80,9 @@ jobs:
           sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev cmake build-essential desktop-file-utils
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked
-      - run: cargo build --release --locked --bin "$APP"
+      # Literal bin name: the default Windows shell is PowerShell, where
+      # "$APP" would expand to an empty variable instead of the env value.
+      - run: cargo build --release --locked --bin marco
       - if: runner.os == 'Linux'
         name: Download AppImage tools
         # Same pinned tools and strip workaround as the CI linux-package job.
