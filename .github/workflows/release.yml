@@ -1,7 +1,8 @@
 name: Signed desktop release
 on:
   push:
-    tags: ["v*.*.*"]
+    # Prereleases ship a manual Linux archive outside the stable updater.
+    tags: ["v*.*.*", "!v*.*.*-*"]
   workflow_dispatch:
     inputs:
       verify_only:
