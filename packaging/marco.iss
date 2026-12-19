@@ -117,7 +117,7 @@ Source: "redist\MSVCP140.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "redist\VCRUNTIME140.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "redist\VCRUNTIME140_1.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "TERCEROS.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [UninstallDelete]

@@ -1,28 +1,71 @@
-Segunda beta de Marco y primera pública. Marco es un visor de imágenes local (Linux y Windows) con OCR español/inglés embebido: abre una captura, amplía la letra pequeña hasta un 3200 % y copia el texto directamente de la imagen.
+# Marco 0.2.0-beta.2
 
-### Novedades respecto a la beta.1
+Segunda beta de Marco y primera pública. Marco es un visor de imágenes
+local para Linux y Windows con OCR en español e inglés embebido: abre una
+captura, amplía la letra pequeña hasta un 3200 % y copia el texto
+directamente de la imagen, sin conexión.
 
-- Repositorio público y descargas para Windows además de Linux.
-- El icono oficial se integra en el instalador, el lanzador y la ventana.
-- Misma batería de pruebas (22) y mismo OCR offline; sin cambios de interfaz.
-
-### Descargas
-
-| Plataforma | Archivo |
+| Platform | Direct download |
 | --- | --- |
-| Windows x64 | `Marco-0.2.0-beta.2-x64-setup.exe` (instalador Inno por usuario, sin firma Authenticode) |
-| Debian / Ubuntu amd64 | `marco_0.2.0~beta.2-1_amd64.deb` |
-| Linux x86_64 | `Marco-0.2.0-beta.2-x86_64.tar.gz` (por usuario) |
-| Linux x86_64 | `Marco-0.2.0-beta.2-x86_64.AppImage` |
+| Windows x64 | [Installer (.exe)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x64-setup.exe) |
+| Debian / Ubuntu amd64 | [Package (.deb)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/marco_0.2.0~beta.2-1_amd64.deb) |
+| Linux x86_64 | [Per-user install (.tar.gz)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x86_64.tar.gz) |
+| Linux x86_64 | [AppImage](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x86_64.AppImage) |
 
-`SHA256SUMS` sí existe. Actualización manual: esta pre-release no publica el canal firmado `.bin`/`.update` (reservado al canal estable de futuras versiones).
+[SHA256SUMS](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/SHA256SUMS)
 
-### Instalación
+Abre una imagen con **Abrir** o soltando el archivo sobre la ventana. Pulsa
+**Texto** (`Ctrl+T`) y arrastra sobre las palabras para copiarlas con
+`Ctrl+C` o el clic derecho; «Copiar todo» conserva la selección y «Ver
+texto» abre la transcripción completa. Las flechas recorren la carpeta sin
+importarla.
 
-Windows: ejecuta el instalador (SmartScreen puede avisar al no llevar firma). Instala en `%LOCALAPPDATA%\Programs\marco`, sin administrador ni cambios de asociaciones; el runtime VC++ (`MSVCP140.dll`, `VCRUNTIME140.dll`, `VCRUNTIME140_1.dll`) va junto al ejecutable. Objetivo Windows 11 x64.
+## Elige una descarga
 
-Linux: los paquetes de esta release están compilados en Ubuntu 24.04 (glibc 2.39 o posterior). Tarball por usuario con `bash install.sh --register`; `.deb` con `sudo apt install ./marco_0.2.0~beta.2-1_amd64.deb`; AppImage haciendo el archivo ejecutable. Tus imágenes no se mueven.
+Cierra Marco antes de actualizar.
 
-### Validación y límites
+- **Windows x64:** ejecuta `Marco-0.2.0-beta.2-x64-setup.exe` para una
+  instalación por usuario en `%LOCALAPPDATA%\Programs\marco`, sin
+  administrador. El instalador no lleva firma Authenticode: SmartScreen
+  puede avisar. Windows 11 es el objetivo; 32 bits está bloqueado. El
+  runtime VC++ necesario va junto al ejecutable.
+- **Linux x86_64, por usuario:** verifica `SHA256SUMS`, extrae
+  `Marco-0.2.0-beta.2-x86_64.tar.gz` y ejecuta `bash install.sh
+  --register` (conserva tu visor predeterminado) o `bash install.sh` (te
+  selecciona además como predeterminado). Queda en `~/.local/bin/marco`.
+- **Debian/Ubuntu amd64:** `sudo apt install ./marco_0.2.0~beta.2-1_amd64.deb`.
+  Es instalación de sistema: actualiza con tu gestor de paquetes.
+- **Linux x86_64, AppImage:** descarga
+  `Marco-0.2.0-beta.2-x86_64.AppImage`, dale permiso con
+  `chmod +x Marco-0.2.0-beta.2-x86_64.AppImage` y ejecútalo. Para
+  desinstalar, borra el archivo.
 
-Probado en Arch Linux/KDE Wayland: selección de texto sobre la imagen y copia en memoria, instalación y desinstalación aisladas del tarball, `.deb` válido y AppImage que arranca (`--version`). La CI de Windows compila `marco.exe` y el instalador en `windows-latest` y registra sus dependencias DLL; la primera instalación en un Windows físico queda pendiente de comprobación manual. El OCR puede fallar en fotos con letras pequeñas, inclinadas o de bajo contraste.
+Los paquetes de Linux están compilados en Ubuntu 24.04: requieren glibc
+2.39 o posterior, un controlador Vulkan y el portal de archivos del
+escritorio. El OCR y sus datos van dentro del binario; no hace falta ningún
+`tesseract` del sistema. Tus imágenes no se mueven.
+
+## Verificación y actualización
+
+Compara la descarga con `SHA256SUMS` de esta release. En Linux,
+`sha256sum --check --ignore-missing SHA256SUMS` en el directorio de
+descarga. En Windows, compara
+`Get-FileHash .\Marco-0.2.0-beta.2-x64-setup.exe -Algorithm SHA256` con la
+entrada del instalador. Si el hash no coincide, detente.
+
+Esta es una pre-release: se publica sin el canal firmado `.bin`/`.update`
+(reservado al canal estable), así que se actualiza a mano descargando la
+versión nueva. La AppImage tampoco usa el actualizador integrado.
+
+## Cambios desde la beta.1
+
+- Repositorio público (`javicordero/marco`), bajo licencia MIT.
+- Descargas para Windows (instalador `.exe`) además de Linux (`.deb`,
+  tarball y AppImage), como en Capturador.
+- El icono oficial de la ficha se integra en la ventana, el lanzador y el
+  instalador.
+- Mismo OCR offline en español e inglés y misma interfaz; 22 pruebas en
+  verde. La CI de Windows genera el ejecutable y el instalador en
+  `windows-latest` y registra sus dependencias DLL; la primera instalación
+  en un Windows físico queda pendiente de comprobación manual. El OCR
+  puede fallar en fotos con letras pequeñas, inclinadas o de bajo contraste.
