@@ -1,5 +1,7 @@
 use crate::{Camera, Failure, State, camera::Viewport, load, name};
-use rune::{Color, Cx, El, FileDialogOptions, Key, KeyEvent, Phase, Tx, col, el, row, text};
+use rune::{
+    Color, Cx, El, FileDialogOptions, Key, KeyEvent, Phase, ScrollSpec, Tx, col, el, row, text,
+};
 
 #[derive(Clone, Copy)]
 enum Action {
@@ -11,6 +13,9 @@ enum Action {
     Theme,
     Full,
     Language,
+    Ocr,
+    OcrCopy,
+    OcrClose,
 }
 
 impl State {
@@ -43,6 +48,22 @@ impl State {
                 self.camera = Camera {
                     zoom: Some(1.),
                     offset: [0.; 2],
+                }
+            }
+            Action::Ocr => self.start_ocr(),
+            Action::OcrClose => self.ocr = None,
+            Action::OcrCopy => {
+                if let Some(text) = self.ocr.as_ref().and_then(|p| p.text.clone()) {
+                    if let Some(panel) = self.ocr.as_mut() {
+                        panel.copied = false;
+                        panel.copy_failed = false;
+                    }
+                    tx.copy_then(text, |s: &mut State, res, _tx| {
+                        if let Some(panel) = s.ocr.as_mut() {
+                            panel.copied = res.is_ok();
+                            panel.copy_failed = res.is_err();
+                        }
+                    });
                 }
             }
             Action::Full => tx.toggle_full_screen(),
@@ -91,6 +112,7 @@ impl State {
 pub fn key(s: &mut State, e: &KeyEvent, tx: &mut Tx) -> bool {
     let action = match &e.key {
         Key::Command('o') => Action::Open,
+        Key::Command('t') => Action::Ocr,
         Key::Command('q' | 'w') => {
             tx.quit();
             return true;
@@ -128,14 +150,16 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         let primary = matches!(action, Action::Open);
         let width = if compact {
             match action {
-                Action::Open => 52.,
-                Action::Actual => 50.,
-                _ => 34.,
+                Action::Open | Action::Ocr => 44.,
+                Action::Actual => 42.,
+                Action::Full => 32.,
+                _ => 30.,
             }
         } else {
             match action {
                 Action::Previous | Action::Next | Action::Language => 40.,
-                _ => 80.,
+                Action::Ocr => 64.,
+                _ => 72.,
             }
         };
         el().key(id)
@@ -157,6 +181,27 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             )
             .on_press_tx(move |s: &mut State, tx| s.act(action, tx))
     };
+    let panel_button =
+        |id: &'static str, caption: &str, label: &str, action: Action, width: f32| {
+            el().key(id)
+                .size(width, 32.)
+                .center()
+                .radius(8.)
+                .role("button")
+                .label(label)
+                .help(label)
+                .focusable(true)
+                .focus_ring(2., 2., accent)
+                .fill(surface)
+                .hover_fill(hover)
+                .press_fill(hover)
+                .child(
+                    text(caption)
+                        .font(rune::TextStyle::new(13., 500.))
+                        .color(ink),
+                )
+                .on_press_tx(move |s: &mut State, tx| s.act(action, tx))
+        };
     let open = s.tr("Abrir", "Open");
     let theme = match s.dark {
         None => s.tr("Sistema", "System"),
@@ -204,6 +249,12 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             Action::Full,
         ))
         .child(button(
+            "ocr",
+            s.tr("Texto", "Text"),
+            s.tr("Reconocer texto · Ctrl+T", "Recognize text · Ctrl+T"),
+            Action::Ocr,
+        ))
+        .child(button(
             "theme",
             if compact { "◐" } else { theme },
             theme,
@@ -215,7 +266,8 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             s.tr("Cambiar a inglés", "Switch to Spanish"),
             Action::Language,
         ));
-    let area = [w, (h - 86.).max(1.)];
+    let panel_h = if s.ocr.is_some() { 176. } else { 0. };
+    let area = [w, (h - 86. - panel_h).max(1.)];
     let mut canvas = col()
         .key("canvas")
         .size(w, area[1])
@@ -325,17 +377,103 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             }
         }
     );
-    col()
-        .size(w, h)
-        .fill(bg)
-        .child(bar)
-        .child(canvas)
-        .child(footer)
-        .on_drop_files(|s: &mut State, files, _| {
-            if let Some(file) = files.first() {
-                s.open(file.clone())
-            }
-        })
+    let panel_el = s.ocr.as_ref().map(|panel| {
+        let body = if panel.running {
+            s.tr("Reconociendo el texto…", "Recognizing text…")
+                .to_owned()
+        } else if let Some(text) = &panel.text {
+            text.clone()
+        } else if panel.failure == Some(crate::ocr::OcrError::Data) {
+            s.tr(
+                "No se pudieron preparar los datos de OCR",
+                "OCR data could not be prepared",
+            )
+            .to_owned()
+        } else if panel.failure.is_some() {
+            s.tr(
+                "El motor de OCR no pudo leer la imagen",
+                "The OCR engine could not read this image",
+            )
+            .to_owned()
+        } else {
+            s.tr(
+                "No se encontró texto en la imagen",
+                "No text found in this image",
+            )
+            .to_owned()
+        };
+        let note = if panel.copied {
+            s.tr("Copiado", "Copied")
+        } else if panel.copy_failed {
+            s.tr("No se pudo copiar", "Could not copy")
+        } else {
+            ""
+        };
+        col()
+            .key("ocr-panel")
+            .size(w, panel_h)
+            .fill(surface)
+            .child(
+                row()
+                    .size(w, 40.)
+                    .center()
+                    .gap(8.)
+                    .fill(surface)
+                    .child(
+                        text(s.tr("Texto reconocido", "Recognized text"))
+                            .key("ocr-title")
+                            .font(rune::TextStyle::new(13., 500.))
+                            .color(ink)
+                            .w(if compact { 110. } else { 180. })
+                            .truncate()
+                            .help(s.tr("Texto reconocido", "Recognized text")),
+                    )
+                    .child(
+                        text(note)
+                            .key("ocr-note")
+                            .font(rune::TextStyle::new(13., 500.))
+                            .color(ink),
+                    )
+                    .child(panel_button(
+                        "ocr-copy",
+                        s.tr("Copiar", "Copy"),
+                        s.tr("Copiar el texto reconocido", "Copy the recognized text"),
+                        Action::OcrCopy,
+                        if compact { 64. } else { 80. },
+                    ))
+                    .child(panel_button(
+                        "ocr-close",
+                        "×",
+                        s.tr("Cerrar", "Close"),
+                        Action::OcrClose,
+                        40.,
+                    )),
+            )
+            .child(
+                col()
+                    .key("ocr-scroll")
+                    .size(w, panel_h - 40.)
+                    .fill(bg)
+                    .scroll(ScrollSpec::default())
+                    .child(
+                        text(body)
+                            .key("ocr-text")
+                            .font(rune::TextStyle::new(13., 500.))
+                            .color(ink)
+                            .w((w - 16.).max(1.))
+                            .selectable(true),
+                    ),
+            )
+    });
+    let mut root = col().size(w, h).fill(bg).child(bar).child(canvas);
+    if let Some(panel) = panel_el {
+        root = root.child(panel);
+    }
+    root.child(footer).on_drop_files(|s: &mut State, files, _| {
+        if let Some(file) = files.first() {
+            s.open(file.clone())
+        }
+    })
 }
 
 #[cfg(test)]

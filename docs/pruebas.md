@@ -64,6 +64,8 @@ configuración y bus privados para cambiar de esquema.
 | 10 | Contraste y escalas 1/1,25/2. `theme.sh` cambia BreezeLight → BreezeDark con el visor abierto en Sistema; se revisaron las capturas de ambos temas. |
 | 11 | Tab, espacio, cancelación y retorno de foco en Rune. Foco visible en `small.png`, `F11`, `Esc` y cierre con `Ctrl+W` en Wayland. |
 | 12 | `recovery.sh`: archivo modo 000, falso PNG, truncado y fin de carpeta. Se verifican los errores y la igualdad de píxeles de la zona central, después se vuelve a una imagen válida. |
+| 13 | `ocr_extracts_spanish_text_and_repairs_extract`: decodifica `tests/fixtures/ocr-es.png` («¡Hola! El niño come pan. / La cigüeña está en España. / Árbol, útil, fácil y café.»), reconoce el texto con el motor embebido y comprueba que contiene «niño», «España» y «café»; además verifica la extracción a caché y que un archivo corrupto se sustituye al comprobar el SHA-256. En el equipo de referencia no hay `tesseract` del sistema. |
+| 14 | `ocr_panel_copy_and_stale_result`: con el portapapeles en memoria de Rune (`Runtime::use_clipboard`), el botón de copia deja «Hola niño» en el portapapeles y marca «Copiado»; al cambiar de imagen se limpia el panel y un resultado tardío de la generación anterior se descarta. El portapapeles real de Plasma (Wayland) no se ejercita en esta prueba; se verifica la abstracción de Rune en el pin fijado. |
 
 ## Imágenes de los README
 

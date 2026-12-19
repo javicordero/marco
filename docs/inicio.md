@@ -15,7 +15,8 @@ contexto. Véanse [decisiones](decisiones.md), [pruebas](pruebas.md),
   está por confirmar.
 - **Identificador web:** `marco` (#008), reservado. Ficha en la guía común.
 - **Estado:** visor 0.1.0 funcional en Linux Wayland, revisión de Rune
-  `a32440d`. Implementados los doce flujos; ver los límites de las pruebas.
+  `a32440d`. Implementados los doce flujos y, después, el reconocimiento de
+  texto (OCR) con motor embebido en el binario; ver los límites de las pruebas.
 
 ### Requisitos del usuario
 
@@ -94,6 +95,8 @@ verificarán en el escritorio real además de en las pruebas automáticas.
 | 10 | Cambiar el tema del sistema con la ventana abierta | La interfaz cambia sin reiniciar y mantiene el contraste de texto, foco y controles. |
 | 11 | Recorrer abrir, navegar, ampliar, ajustar y cerrar solo con teclado | Todas las acciones se alcanzan, el foco es visible y al cerrar un diálogo vuelve al control de origen. |
 | 12 | Abrir un archivo sin permisos de lectura | Se explica el fallo y la aplicación no se bloquea ni pierde la imagen anterior. |
+| 13 | Pulsar «Texto» (`Ctrl+T`) sobre una captura con texto y copiarlo | Se reconoce el texto sin instalar nada (motor y datos ES+EN embebidos), se muestra en el panel inferior y «Copiar» lo deja en el portapapeles. |
+| 14 | Cambiar de imagen mientras el OCR anterior aún no ha vuelto | El resultado obsoleto se descarta; el panel no muestra texto de la foto anterior. |
 
 **Primera tarea completa:** abrir desde el gestor de archivos la última captura
 de Capturador, verla ajustada, ampliarla al 100 %, recorrer la carpeta con las

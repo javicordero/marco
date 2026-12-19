@@ -205,3 +205,84 @@ En el recorrido lineal el RSS final subió unos 31 MiB de mediana (rango nuevo
 hasta 32 MiB RGBA (31,64 MiB a 3840 × 2160); no guarda imágenes de 48 MP.
 VmHWM tuvo las mismas medianas que VmRSS al final. No es una medición
 de memoria privada, VRAM ni reposo prolongado.
+
+## OCR · optimización de tiempo, tamaño y RAM (2026-12-19)
+
+Medido en el equipo de referencia en una sola sesión, con un arnés temporal
+de consola en release (retirado tras medir; no se versiona) que enlaza el
+mismo `src/ocr.rs` y compara rutas dentro del mismo proceso. Medianas de 7
+repeticiones en la imagen grande y la fixture, y de 3 en el resto del corpus.
+Cargas de compilación acotadas (`CARGO_BUILD_JOBS=2`, `nice -n 10`, un build
+pesado cada vez). La imagen de 3840 × 2160 es sintética (fondo blanco, tres
+líneas a 72 px): las cifras de la sesión de perfilado anterior (~437 ms en
+otra imagen de 3840 × 2160) no son comparables directamente por contenido y
+condiciones; el antes/después válido es el intra-arnés de esta sesión.
+
+| Ruta (3840 × 2160) | Mediana (ms) |
+|---|---:|
+| Por llamada: crear instancia + gris + reconocer | 182,0 |
+| Solo crear e inicializar la instancia | 69,7 |
+| Instancia reutilizada: reconocer (gris ya calculado) | 102,6 |
+| Instancia reutilizada: convertir a gris + reconocer | 110,8 |
+| Instancia reutilizada con RGBA directo (4 bytes/px) | 187,8 |
+| Segunda pasada por caché en memoria (clave SHA-256 + búsqueda) | 14,8 |
+
+En la fixture pequeña (1200 × 360) el orden se invierte: inicializar cuesta
+74,7 ms de 107,2 ms por llamada, y reconocer con la instancia reutilizada
+baja a 30,7 ms (31,2 ms con la conversión a gris). La segunda pasada por
+caché es 0,9 ms; reaperturar el panel de la misma imagen ni siquiera despierta
+al trabajador (`ocr_last` por generación en `src/main.rs`). Por eso el
+trabajador conserva una única instancia de Tesseract y una caché acotada
+(4 entradas y 1 MiB de texto como máximo, sin imágenes ni disco: `src/ocr.rs`).
+
+Variantes del crate fijado medidas sobre instancia reutilizada y descartadas
+por no mejorar (mismo texto, SHA-256 idéntico, y tiempos dentro del ruido:
+~101–105 ms en 3840 × 2160): OEM solo LSTM (`init_1` con 1), PSM
+`PSM_SINGLE_BLOCK` y resolución fuente 300. Se mantienen los valores por
+defecto. La conversión manual a gris (BT.601) cuesta 8,3 ms en 3840 × 2160 y
+aun así reconocer en gris (102,6 ms) es mucho más rápido que entregar RGBA a
+Tesseract (187,8 ms); además el búfer gris ocupa 7,9 MiB frente a 31,6 MiB
+del RGBA (8.294.400 frente a 33.177.600 bytes).
+
+Reescalado descartado: reducir a ×0,5 acelera el reconocimiento en grande
+(67,4 frente a 101,7 ms) pero degrada el texto («está» → «esta») y rompe la
+letra de 14 px («El niño…» → «ño come pan en España 2026,»). Sin reescalado.
+
+Tamaño del binario release: 72.285.256 → 55.109.808 bytes (−23,8 %). El
+desglose se midió aplicando `strip` a una copia del binario anterior:
+`strip = "symbols"` ahorra 13.919.264 bytes y la tessdata embebida como
+`.gz` (6.407.521 → 3.108.712 bytes al comprimir) ahorra 3.256.184 bytes
+netos ya contado el descompresor `flate2`. El primer build release completo
+tras el cambio de perfil tardó 646 s con 2 jobs (los incrementales de
+`marco` posteriores, ~16 s). No se adoptan LTO, `codegen-units` ni
+`panic = "abort"`: el trabajador usa `catch_unwind` para descartar una
+instancia envenenada, lo que `panic = "abort"` rompería, y el coste de CI de
+LTO no se justifica tras el `strip` sin una necesidad medida.
+
+RAM (mismo arnés, proceso fresco, `VmRSS`/`VmHWM` de `/proc/self/status`):
+arranque 7.012 KiB; pico tras las pasadas en frío y en caliente sobre
+3840 × 2160, 145.860 KiB. Ese pico incluye la decodificación RGBA retenida
+por el asignador, el búfer gris y los internos del motor; las fases
+posteriores del arnés (instancias RGBA/OEM/reducción) elevan el máximo
+acumulado y no son el pico de una pasada. En la fixture pequeña el máximo
+tras la pasada en caliente es 54.328 KiB. No hay medición en la GUI real ni
+antes/después de RSS de la aplicación con el mismo método.
+
+Extracción de la tessdata `.gz`: 41,5 ms en el primer uso sobre un directorio
+nuevo (descomprimir, verificar SHA-256 fijado, escribir y renombrar) y
+~4,8 ms en los siguientes (solo verificación por hash). Los SHA-256 extraídos
+coinciden con los fijados en `src/ocr.rs`; la reparación tras corromper un
+archivo la cubre `ocr_extracts_spanish_text_and_repairs_extract`. En el
+equipo de referencia no hay `tesseract` del sistema y `ldd` del binario
+release no muestra `libtesseract` ni `libleptonica` (sí `libstdc++.so.6`).
+
+Precisión con la configuración final, sin regresiones en este corpus:
+fixture `ocr-es.png` exacta; español realista exacto (¡¿, ñ, tildes, €,
+«12,50», año 2026); mezcla ES/EN exacta; letra de 14 px exacta; blanco liso
+→ texto vacío. La imagen de formas sólidas de esta sesión devuelve texto
+vacío; la sesión anterior observó «—_» en otra imagen de formas, no
+reproducida aquí.
+
+Solapes con la rama de Windows (`feat/windows-ocr-embedded`, no tocada): los
+cambios de optimización coinciden en `Cargo.toml`/`Cargo.lock`,
+`src/main.rs`, `src/ocr.rs` y `src/ui.rs`; habrá que resolverlos al integrar.

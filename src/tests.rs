@@ -159,7 +159,7 @@ fn narrow_toolbar_and_languages() {
         rt.set_viewport((360., 320.), scale);
         rt.frame(1.);
         for key in [
-            "open", "prev", "next", "fit", "actual", "full", "theme", "lang",
+            "open", "prev", "next", "fit", "actual", "full", "ocr", "theme", "lang",
         ] {
             let ([x, y, w, h], _) = rt.presented(key).unwrap();
             assert!(
@@ -262,4 +262,80 @@ fn previous_frame_revalidates_the_open_file() {
         Err(Failure::Missing)
     ));
     fs::remove_dir(dir).unwrap();
+}
+
+#[test]
+fn ocr_extracts_spanish_text_and_repairs_extract() {
+    let dir = std::env::temp_dir().join(format!("marco-ocr-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    let data = ocr::ensure_tessdata(&dir).unwrap();
+    for name in ["spa.traineddata", "eng.traineddata"] {
+        assert!(data.join(name).is_file(), "{name}");
+    }
+    // A corrupt extract is detected by hash and replaced on the next use.
+    fs::write(data.join("spa.traineddata"), "broken").unwrap();
+    ocr::ensure_tessdata(&dir).unwrap();
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/ocr-es.png");
+    let pixels = load::decode(&fixture).unwrap();
+    let (width, height) = pixels.size();
+    let text = ocr::recognize_in(&pixels.rgba(), width, height, &dir).unwrap();
+    for expected in ["Hola", "niño", "España", "café"] {
+        assert!(text.contains(expected), "missing {expected:?} in {text:?}");
+    }
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn ocr_panel_copy_and_stale_result() {
+    let mut rt = runtime();
+    let board = rune::clipboard::memory();
+    rt.use_clipboard(&board);
+    rt.update(|s, tx| {
+        s.finish(
+            "texto.png".into(),
+            Ok(load::Frame::mock(Pixels::from_rgba(4, 2, vec![255; 32]))),
+            tx,
+        )
+    });
+    rt.frame(0.1);
+    // Without an app handle the worker cannot start; the panel reports it.
+    rt.click("ocr");
+    rt.frame(0.2);
+    assert!(rt.presented("ocr-panel").is_some());
+    assert_eq!(
+        rt.state.ocr.as_ref().unwrap().failure,
+        Some(ocr::OcrError::Engine)
+    );
+    // A result for the current picture fills the panel.
+    let generation = rt.state.generation;
+    rt.state.ocr = Some(OcrPanel {
+        running: true,
+        ..Default::default()
+    });
+    rt.state.finish_ocr(generation, Ok("Hola niño".into()));
+    assert_eq!(
+        rt.state.ocr.as_ref().unwrap().text.as_deref(),
+        Some("Hola niño")
+    );
+    rt.frame(0.3);
+    rt.click("ocr-copy");
+    rt.frame(0.4);
+    assert_eq!(
+        board.text().as_deref().map(String::as_str),
+        Some("Hola niño")
+    );
+    assert!(rt.state.ocr.as_ref().unwrap().copied);
+    // Changing picture bumps the generation and clears the panel; a late
+    // result for the old picture is discarded.
+    rt.update(|s, tx| {
+        s.finish(
+            "otra.png".into(),
+            Ok(load::Frame::mock(Pixels::from_rgba(4, 2, vec![255; 32]))),
+            tx,
+        )
+    });
+    assert!(rt.state.ocr.is_none());
+    rt.state.finish_ocr(generation, Ok("viejo".into()));
+    assert!(rt.state.ocr.is_none());
+    assert!(!rt.state.ocr_busy);
 }

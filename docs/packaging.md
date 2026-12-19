@@ -1,7 +1,8 @@
 # Instalación y escritorio Linux
 
 Requisitos probados en Arch x86_64: Git, Bash, Rust/Cargo 1.100.1, compilador
-C/C++ y enlazador, `pkgconf`, Python 3, `desktop-file-utils`, `xdg-utils`, `wayland`,
+C/C++ y enlazador, CMake (solo compila el OCR embebido; en ejecución no hace
+falta ningún `tesseract` del sistema), `pkgconf`, Python 3, `desktop-file-utils`, `xdg-utils`, `wayland`,
 `libxkbcommon`, Mesa con Vulkan para Intel, D-Bus de usuario y
 `xdg-desktop-portal` con `xdg-desktop-portal-kde`. Usa el controlador Vulkan que
 corresponda a tu GPU. Cargo descarga las fuentes de Rune y los crates en la

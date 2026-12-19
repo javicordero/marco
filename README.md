@@ -71,6 +71,7 @@ With the desktop map open, press `1`, drag to the project cards and press `0` to
 - `Ctrl+O` opens another file. If it is damaged or unreadable, the previous picture stays visible. Check the message below it and try another file.
 - The wheel zooms around the pointer. `F11` toggles full screen, `Esc` leaves it, `Ctrl+W` or `Ctrl+Q` closes Marco.
 - Click the theme name to cycle through System, Dark and Light. `EN` / `ES` switches languages. For one launch use `MARCO_LANG=en MARCO_THEME=dark ~/.local/bin/marco`.
+- Click **Text** (or `Ctrl+T`) to recognize the picture's text (Spanish and English, embedded OCR; nothing to install). Read it in the panel below, select what you need, or click **Copy**.
 - One window per launch. Up to 8192 pixels per side, with 256 MiB limits on file size and decoded data. Still images only, no editing or ICC conversion.
 
 [Decisions](docs/decisiones.md) · [Verification](docs/pruebas.md) · [Measurements](docs/rendimiento.md) (Spanish)

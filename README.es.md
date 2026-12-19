@@ -70,6 +70,7 @@ Con el mapa abierto, pulsa `1`, arrastra hasta las tarjetas de proyectos y pulsa
 ![Ventana clara de Marco al 100 % con un detalle del mapa de proyectos](docs/assets/detail-es.png)
 
 - `Ctrl+O` abre otro archivo. Si está dañado o no se puede leer, la imagen anterior sigue visible. Consulta el mensaje inferior y prueba con otra.
+- Pulsa **Texto** (o `Ctrl+T`) para reconocer el texto de la imagen (OCR embebido en español e inglés; no hay que instalar nada). Léelo en el panel inferior, selecciona lo que necesites o pulsa **Copiar**.
 - La rueda amplía alrededor del puntero. `F11` alterna la pantalla completa, `Esc` sale de ella y `Ctrl+W` o `Ctrl+Q` cierra Marco.
 - Pulsa el nombre del tema para alternar entre Sistema, Oscuro y Claro. `ES` / `EN` cambia el idioma. Para un arranque concreto: `MARCO_LANG=es MARCO_THEME=dark ~/.local/bin/marco`.
 - Una ventana por ejecución. Hasta 8192 píxeles por lado, con límites de 256 MiB para el archivo y los datos decodificados. Imágenes fijas, sin edición ni conversión ICC.
