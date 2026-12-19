@@ -90,13 +90,21 @@ fn dialog_focus_drop_and_last_request() {
     rt.frame(0.4);
     rt.resolve_file_dialog(Some("/a.jpg".into())).unwrap();
     rt.frame(0.5);
-    assert_eq!(rt.state.pending.as_ref().unwrap().path, Path::new("/a.jpg"));
+    // open() absolutizes the path; on Windows "/a.jpg" gains the
+    // current drive, so compare against the same absolutization.
+    assert_eq!(
+        rt.state.pending.as_ref().unwrap().path,
+        std::path::absolute("/a.jpg").unwrap()
+    );
     rt.state.busy = true;
     rt.drop_files(vec!["/b.png".into()], Some((100., 100.)));
     rt.frame(0.6);
     rt.update(|s, tx| s.finish("/a.jpg".into(), Ok(load::Frame::mock(Pixels::new())), tx));
     assert!(rt.state.picture.is_none());
-    assert_eq!(rt.state.pending.as_ref().unwrap().path, Path::new("/b.png"));
+    assert_eq!(
+        rt.state.pending.as_ref().unwrap().path,
+        std::path::absolute("/b.png").unwrap()
+    );
 }
 
 #[test]
