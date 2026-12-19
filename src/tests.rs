@@ -159,7 +159,7 @@ fn narrow_toolbar_and_languages() {
         rt.set_viewport((360., 320.), scale);
         rt.frame(1.);
         for key in [
-            "open", "prev", "next", "fit", "actual", "full", "ocr", "theme", "lang",
+            "open", "prev", "next", "fit", "actual", "full", "ocr", "theme", "lang", "settings",
         ] {
             let ([x, y, w, h], _) = rt.presented(key).unwrap();
             assert!(
@@ -312,7 +312,9 @@ fn ocr_panel_copy_and_stale_result() {
         running: true,
         ..Default::default()
     });
-    rt.state.finish_ocr(generation, Ok("Hola niño".into()));
+    rt.state.ocr_in_flight = Some(OcrLangs::Both);
+    rt.state
+        .finish_ocr(generation, OcrLangs::Both, Ok("Hola niño".into()));
     assert_eq!(
         rt.state.ocr.as_ref().unwrap().text.as_deref(),
         Some("Hola niño")
@@ -335,7 +337,64 @@ fn ocr_panel_copy_and_stale_result() {
         )
     });
     assert!(rt.state.ocr.is_none());
-    rt.state.finish_ocr(generation, Ok("viejo".into()));
+    rt.state
+        .finish_ocr(generation, OcrLangs::Both, Ok("viejo".into()));
     assert!(rt.state.ocr.is_none());
-    assert!(!rt.state.ocr_busy);
+    assert_eq!(rt.state.ocr_in_flight, None);
+}
+
+#[test]
+fn settings_popover_and_ocr_language_switch() {
+    let mut rt = runtime();
+    rt.update(|s, tx| {
+        s.finish(
+            "texto.png".into(),
+            Ok(load::Frame::mock(Pixels::from_rgba(4, 2, vec![255; 32]))),
+            tx,
+        )
+    });
+    rt.frame(0.1);
+    assert!(rt.presented("settings-panel").is_none());
+    rt.click("settings");
+    rt.frame(0.2);
+    assert!(rt.presented("settings-panel").is_some());
+    // A source build has no updater configured: the hint replaces the
+    // check/automatic controls (same gate as Cacharrito).
+    assert!(rt.presented("settings-updates-hint").is_some());
+    // Switching the OCR language set applies immediately in state.
+    rt.click("ocr-lang-en");
+    rt.frame(0.3);
+    assert_eq!(rt.state.ocr_langs, OcrLangs::En);
+    // A reply for the abandoned Both set is dropped whole, and a reply
+    // for the current selection fills the panel.
+    rt.state.ocr = Some(OcrPanel {
+        running: true,
+        ..Default::default()
+    });
+    rt.state.ocr_in_flight = Some(OcrLangs::Both);
+    let generation = rt.state.generation;
+    rt.state
+        .finish_ocr(generation, OcrLangs::Both, Ok("stale".into()));
+    assert_eq!(rt.state.ocr.as_ref().unwrap().text, None);
+    assert_eq!(rt.state.ocr_in_flight, None);
+    rt.state.ocr_in_flight = Some(OcrLangs::En);
+    rt.state
+        .finish_ocr(generation, OcrLangs::En, Ok("Hello".into()));
+    assert_eq!(
+        rt.state.ocr.as_ref().unwrap().text.as_deref(),
+        Some("Hello")
+    );
+    assert_eq!(rt.state.ocr_in_flight, None);
+    // Escape closes the popover instead of touching full screen.
+    rt.update(|s, tx| {
+        assert!(ui::key(
+            s,
+            &KeyEvent {
+                key: Key::Escape,
+                mods: Default::default()
+            },
+            tx
+        ))
+    });
+    assert!(!rt.state.settings_open);
 }
