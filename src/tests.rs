@@ -261,6 +261,12 @@ fn previous_frame_revalidates_the_open_file() {
 
     save(&other, 2);
     fs::rename(&other, &path).unwrap();
+    // On Windows the reuse check rests on length + modification time, and
+    // two quick saves can share one timestamp tick; stamp the replacement
+    // with a clearly later time, as an editor saving the file would.
+    let file = fs::OpenOptions::new().write(true).open(&path).unwrap();
+    file.set_modified(std::time::SystemTime::now() + std::time::Duration::from_secs(2))
+        .unwrap();
     let replacement = load::read(&path, Some(hit)).unwrap();
     assert_eq!(replacement.pixels.rgba()[0], 2);
     fs::write(&path, "broken").unwrap();
