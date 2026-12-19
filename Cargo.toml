@@ -10,7 +10,8 @@ image = { version = "0.25.10", default-features = false, features = ["png","jpeg
 png = "0.18.1"
 zune-jpeg = "0.5.15"
 # Statically builds Leptonica 1.86.0 + Tesseract 5.5.1 from source at build time
-# (CMake needed to build; libraries are linked into the binary, never at runtime).
+# (CMake and a C++ toolchain needed to build — MSVC or MinGW on Windows;
+# libraries are linked into the binary, never at runtime).
 kreuzberg-tesseract = "=1.0.0-rc.1"
 sha2 = "0.10"
 # Pure-Rust gzip decompression of the embedded tessdata (already in the

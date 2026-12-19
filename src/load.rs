@@ -49,22 +49,31 @@ impl From<image::ImageError> for Failure {
 
 #[derive(PartialEq)]
 struct Version {
-    device: u64,
-    inode: u64,
     len: u64,
     modified: (i64, i64),
-    changed: (i64, i64),
+    // Device/inode/change-time have no portable Windows equivalent; on
+    // Windows the frame-reuse check rests on length and modification time.
+    #[cfg(unix)]
+    identity: (u64, u64, (i64, i64)),
+}
+
+fn stamp(at: Option<std::time::SystemTime>) -> (i64, i64) {
+    match at.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()) {
+        Some(d) => (d.as_secs() as i64, d.subsec_nanos() as i64),
+        None => (i64::MIN, 0),
+    }
 }
 
 impl From<&fs::Metadata> for Version {
     fn from(m: &fs::Metadata) -> Self {
-        use std::os::unix::fs::MetadataExt;
         Self {
-            device: m.dev(),
-            inode: m.ino(),
             len: m.len(),
-            modified: (m.mtime(), m.mtime_nsec()),
-            changed: (m.ctime(), m.ctime_nsec()),
+            modified: stamp(m.modified().ok()),
+            #[cfg(unix)]
+            identity: {
+                use std::os::unix::fs::MetadataExt;
+                (m.dev(), m.ino(), (m.ctime(), m.ctime_nsec()))
+            },
         }
     }
 }

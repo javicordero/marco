@@ -53,8 +53,30 @@ fn gunzip(bytes: &[u8]) -> Result<Vec<u8>, OcrError> {
     Ok(out)
 }
 
+/// Directory for extracted traineddata.
+///
+/// Windows: `%LOCALAPPDATA%\marco\tessdata`, falling back to
+/// `%USERPROFILE%\AppData\Local\marco\tessdata`.
+#[cfg(windows)]
+pub fn cache_dir() -> Option<PathBuf> {
+    if let Some(local) = std::env::var_os("LOCALAPPDATA")
+        && !local.is_empty()
+    {
+        return Some(PathBuf::from(local).join("marco").join("tessdata"));
+    }
+    let profile = PathBuf::from(std::env::var_os("USERPROFILE")?);
+    Some(
+        profile
+            .join("AppData")
+            .join("Local")
+            .join("marco")
+            .join("tessdata"),
+    )
+}
+
 /// Directory for extracted traineddata: `$XDG_CACHE_HOME/marco/tessdata`
 /// or `~/.cache/marco/tessdata`.
+#[cfg(not(windows))]
 pub fn cache_dir() -> Option<PathBuf> {
     if let Some(cache) = std::env::var_os("XDG_CACHE_HOME")
         && !cache.is_empty()
@@ -100,7 +122,14 @@ pub fn ensure_tessdata(dir: &Path) -> Result<PathBuf, OcrError> {
                     "tessdata hash mismatch",
                 ));
             }
-            fs::rename(&tmp, &target)
+            // Windows may refuse to replace an existing (corrupt) extract.
+            match fs::rename(&tmp, &target) {
+                Ok(()) => Ok(()),
+                Err(error) => {
+                    let _ = fs::remove_file(&target);
+                    fs::rename(&tmp, &target).map_err(|_| error)
+                }
+            }
         })();
         if write.is_err() {
             let _ = fs::remove_file(&tmp);
