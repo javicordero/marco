@@ -2027,6 +2027,7 @@ dependencies = [
  "kreuzberg-tesseract",
  "png",
  "rune",
+ "rune-settings",
  "rune-updater",
  "sha2",
  "zune-jpeg",
@@ -3495,6 +3496,13 @@ dependencies = [
 name = "rune-motion"
 version = "0.1.0"
 source = "git+https://github.com/anomalyco/rune?rev=a32440d3cf787e90bb9eafcf6618ea1b67eadfac#a32440d3cf787e90bb9eafcf6618ea1b67eadfac"
+
+[[package]]
+name = "rune-settings"
+version = "0.1.0"
+dependencies = [
+ "rune",
+]
 
 [[package]]
 name = "rune-spell"

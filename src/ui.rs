@@ -1,4 +1,4 @@
-mod icons;
+pub(crate) mod icons;
 use crate::{Camera, Failure, State, camera::Viewport, load, name};
 use icons::*;
 use rune::{Color, Cx, El, FileDialogOptions, Key, KeyEvent, Phase, Tx, col, el, icon, row, text};
@@ -10,9 +10,8 @@ enum Action {
     Next,
     Fit,
     Actual,
-    Theme,
     Full,
-    Language,
+    Settings,
     Ocr,
     OcrCopy,
     CopyAll,
@@ -106,17 +105,12 @@ impl State {
                 });
             }
             Action::Full => tx.toggle_full_screen(),
-            Action::Language => {
-                self.spanish = !self.spanish;
-                self.save_settings();
-            }
-            Action::Theme => {
-                self.dark = match self.dark {
-                    None => Some(true),
-                    Some(true) => Some(false),
-                    Some(false) => None,
-                };
-                self.save_settings();
+            Action::Settings => {
+                if let Some(handle) = &self.settings {
+                    let (spanish, dark) = (self.spanish, self.dark);
+                    handle.update(move |w, _| w.sync(spanish, dark));
+                    handle.open();
+                }
             }
         }
     }
@@ -191,7 +185,7 @@ pub fn key(s: &mut State, e: &KeyEvent, tx: &mut Tx) -> bool {
     true
 }
 
-fn palette(dark: bool) -> [Color; 5] {
+pub(crate) fn palette(dark: bool) -> [Color; 5] {
     if dark {
         ["#161B26", "#232C3C", "#EFF5FF", "#91BBFF", "#334867"]
     } else {
@@ -305,11 +299,6 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             .child(content)
             .on_press_tx(move |s: &mut State, tx| s.act(action, tx))
     };
-    let (theme, theme_icon) = match s.dark {
-        None => (s.tr("Sistema", "System"), &SYSTEM),
-        Some(true) => (s.tr("Oscuro", "Dark"), &DARK),
-        Some(false) => (s.tr("Claro", "Light"), &LIGHT),
-    };
     let unit = if pill.is_some() && w < 430. {
         25.
     } else if compact {
@@ -396,25 +385,15 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     if let Some(pill) = pill {
         bar = bar.child(pill);
     }
-    bar = bar
-        .child(button(
-            "theme",
-            Some(theme_icon),
-            "",
-            theme,
-            Action::Theme,
-            unit,
-            false,
-        ))
-        .child(button(
-            "lang",
-            None,
-            s.tr("ES", "EN"),
-            s.tr("Cambiar a inglés", "Switch to Spanish"),
-            Action::Language,
-            unit,
-            false,
-        ));
+    bar = bar.child(button(
+        "settings",
+        Some(&SETTINGS),
+        "",
+        s.tr("Ajustes", "Settings"),
+        Action::Settings,
+        unit,
+        false,
+    ));
     let transcript = s
         .ocr
         .as_ref()

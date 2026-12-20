@@ -163,7 +163,7 @@ Measurements on the reference machine, with presentations taken on a virtual Way
 | Full screen / leave it | `F11` / `Esc` |
 | Close Marco | `Ctrl+W` or `Ctrl+Q` |
 
-The theme button cycles through System, Dark and Light; the language button switches between ES and EN. Marco stores those minimal preferences on your computer; text recognition always runs in Spanish and English. If a file is damaged or unreadable, the previous picture stays visible and the reason appears below the window.
+The gear button opens the settings window, where the theme (System, Dark or Light) and the UI language (ES/EN) are chosen from select dropdowns; Marco stores those preferences on your computer. Text recognition always runs in Spanish and English. If a file is damaged or unreadable, the previous picture stays visible and the reason appears below the window.
 
 ## Privacy and documentation
 

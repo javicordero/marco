@@ -167,7 +167,7 @@ fn narrow_toolbar_and_languages() {
         rt.set_viewport((360., 320.), scale);
         rt.frame(1.);
         for key in [
-            "open", "prev", "next", "fit", "actual", "full", "ocr", "theme", "lang",
+            "open", "prev", "next", "fit", "actual", "full", "ocr", "settings",
         ] {
             let ([x, y, w, h], _) = rt.presented(key).unwrap();
             assert!(
@@ -175,16 +175,12 @@ fn narrow_toolbar_and_languages() {
                 "{key} {x} {y} {w} {h}"
             );
         }
-        let old = rt.state.spanish;
-        rt.click("lang");
-        rt.frame(1.1);
-        assert_ne!(old, rt.state.spanish);
+        assert!(rt.presented("settings-panel").is_none());
     }
-    // The settings gear and its popover were retired (2026-12-19):
-    // no settings surface exists in the top bar, while the OCR
-    // ("Texto") button remains.
-    assert!(rt.presented("settings").is_none());
-    assert!(rt.presented("settings-panel").is_none());
+    // Theme and language moved into the settings panel (gear):
+    // the bar carries only the gear, while the OCR ("Texto")
+    // button remains.
+    assert!(rt.presented("settings").is_some());
     assert!(rt.presented("ocr").is_some());
 }
 
@@ -377,7 +373,7 @@ fn ocr_panel_copy_and_stale_result() {
 }
 
 #[test]
-fn no_settings_gear_or_popover_in_top_bar() {
+fn settings_opens_separate_window_not_bar_panel() {
     let mut rt = runtime();
     rt.update(|s, tx| {
         s.finish(
@@ -387,13 +383,15 @@ fn no_settings_gear_or_popover_in_top_bar() {
         )
     });
     rt.frame(0.1);
-    // No gear, no popover and none of its former controls; the
-    // "Texto" button and the update pill slot are unaffected.
+    // No theme/language controls or panel in the main window: only
+    // the gear. Without a settings handle (tests) clicking it is a
+    // no-op here; the window itself is covered below.
     for key in [
-        "settings",
+        "theme",
+        "lang",
         "settings-panel",
-        "settings-close",
-        "settings-title",
+        "settings-lang",
+        "settings-theme",
         "ocr-lang-es",
         "ocr-lang-en",
         "ocr-lang-both",
@@ -404,9 +402,56 @@ fn no_settings_gear_or_popover_in_top_bar() {
     ] {
         assert!(rt.presented(key).is_none(), "{key} must not exist");
     }
+    assert!(rt.presented("settings").is_some());
     assert!(rt.presented("ocr").is_some());
-    assert!(rt.presented("theme").is_some());
-    assert!(rt.presented("lang").is_some());
+    rt.click("settings");
+    rt.frame(0.2);
+    assert!(rt.presented("settings-panel").is_none());
+}
+
+#[test]
+fn settings_window_selects_theme_and_language() {
+    let mut rt = Runtime::new(
+        settings_ui::SettingsWindow::new(None, None, true, None),
+        settings_ui::view,
+        (720., 520.),
+        Env::new(true, 1.),
+    );
+
+    rt.frame(0.);
+    assert!(rt.presented("settings-lang-value").is_some());
+    assert!(rt.presented("settings-theme-value").is_some());
+    rt.click("settings-theme-value");
+    rt.frame(0.1);
+    assert!(rt.presented("settings-theme-popup").is_some());
+    assert!(rt.presented("settings-theme-option-2").is_some());
+    rt.click("settings-theme-option-2");
+    rt.frame(0.2);
+    assert_eq!(rt.state.dark, Some(false));
+    rt.frame(0.2);
+    rt.frame(0.2);
+    assert!(rt.presented("settings-theme-popup").is_none());
+    rt.click("settings-lang-value");
+    rt.frame(0.3);
+    assert!(rt.presented("settings-lang-popup").is_some());
+    rt.click("settings-lang-option-1");
+    rt.frame(0.4);
+    assert!(!rt.state.spanish);
+    rt.frame(0.2);
+    rt.frame(0.2);
+    assert!(rt.presented("settings-lang-popup").is_none());
+    rt.click("settings-theme-value");
+    rt.frame(0.5);
+    assert!(rt.presented("settings-theme-popup").is_some());
+    rt.key(KeyEvent {
+        key: Key::Escape,
+        mods: Default::default(),
+    });
+    rt.frame(0.6);
+    rt.frame(0.2);
+    rt.frame(0.2);
+    assert!(rt.presented("settings-theme-popup").is_none());
+    assert_eq!(rt.state.dark, Some(false));
 }
 
 #[test]

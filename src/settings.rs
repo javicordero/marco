@@ -196,13 +196,6 @@ pub fn save_to(dir: &Path, settings: &Settings) -> std::io::Result<()> {
     write
 }
 
-/// Save settings to the user configuration directory (best effort).
-pub fn save(settings: &Settings) {
-    if let Some(dir) = config_dir() {
-        let _ = save_to(&dir, settings);
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

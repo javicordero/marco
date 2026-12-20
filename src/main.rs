@@ -3,13 +3,13 @@ mod camera;
 mod load;
 mod ocr;
 mod settings;
+mod settings_ui;
 #[cfg(test)]
 mod tests;
 mod ui;
 use camera::Camera;
 use load::Failure;
 use rune::{App, AppHandle, AppSpec, Tx};
-use settings::{Settings, ThemeChoice};
 use std::{
     path::{Path, PathBuf},
     sync::mpsc::{Receiver, Sender, channel},
@@ -28,6 +28,7 @@ struct State {
     failure: Option<Failure>,
     dark: Option<bool>,
     spanish: bool,
+    settings: Option<AppHandle<settings_ui::SettingsWindow>>,
     trace: Option<Instant>,
     generation: u64,
     ocr: Option<OcrPanel>,
@@ -144,15 +145,6 @@ fn name(path: &Path) -> String {
 }
 
 impl State {
-    fn snapshot_settings(&self) -> Settings {
-        Settings {
-            spanish: Some(self.spanish),
-            theme: Some(ThemeChoice::from_dark(self.dark)),
-        }
-    }
-    fn save_settings(&self) {
-        settings::save(&self.snapshot_settings());
-    }
     fn open(&mut self, path: PathBuf) {
         let path = std::path::absolute(&path).unwrap_or(path);
         self.cursor = Some(path.clone());
@@ -361,6 +353,23 @@ fn main() {
         a => a,
     };
     let trace = std::env::var_os("MARCO_TRACE").map(|_| start);
+    let lang = ["MARCO_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
+        .into_iter()
+        .find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()))
+        .unwrap_or_default();
+    let env_dark = match std::env::var("MARCO_THEME").as_deref() {
+        Ok("dark") => Some(true),
+        Ok("light") => Some(false),
+        _ => None,
+    };
+    let persisted = settings::load();
+    let spanish = settings::resolve_spanish(persisted.spanish, lang.starts_with("es"));
+    let dark = settings::resolve_theme(persisted.theme, env_dark);
+    let settings_title = if spanish {
+        "Ajustes de Marco"
+    } else {
+        "Marco Settings"
+    };
     let spec = AppSpec {
         min_size: Some((360., 240.)),
         on_key: Some(ui::key),
@@ -368,36 +377,53 @@ fn main() {
         ..AppSpec::new("Marco", (960., 640.), State::default, ui::view)
     };
     let _ = rune::set_app_icon(include_bytes!("../assets/icon.png").as_slice());
-    let app = App::new(spec)
+    let panel = App::new(spec)
         .args([])
         .app_id("io.github.javicordero.marco");
-    let handle = app.handle();
-    let mut app = app.init(move || {
-        let lang = ["MARCO_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
-            .into_iter()
-            .find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()))
-            .unwrap_or_default();
-        let env_dark = match std::env::var("MARCO_THEME").as_deref() {
-            Ok("dark") => Some(true),
-            Ok("light") => Some(false),
-            _ => None,
-        };
-        let persisted = settings::load();
-        let mut state = State {
-            handle: Some(handle),
-            spanish: settings::resolve_spanish(persisted.spanish, lang.starts_with("es")),
-            dark: settings::resolve_theme(persisted.theme, env_dark),
-            trace,
-            ..Default::default()
-        };
-        if let Some(path) = path {
-            state.open(path.into())
-        }
-        state
+    let handle = panel.handle();
+    let settings_spec = AppSpec::new(
+        settings_title,
+        rune_settings::WINDOW_SIZE,
+        settings_ui::SettingsWindow::default,
+        settings_ui::view,
+    );
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|a| a == "--settings-snap")
+    {
+        App::new(settings_spec)
+            .args(std::env::args().skip(2))
+            .init(move || settings_ui::SettingsWindow::new(None, None, spanish, dark))
+            .run();
+        return;
+    }
+    let settings_app = App::new(settings_spec).windowless();
+    let settings_handle = settings_app.handle();
+    let settings_main = handle.clone();
+    let settings_dir = settings::config_dir();
+    let settings_app = settings_app.init(move || {
+        settings_ui::SettingsWindow::new(Some(settings_main), settings_dir, spanish, dark)
     });
+    let panel_settings = settings_handle.clone();
+    let mut panel = rune_updater::attach!(panel)
+        .on_close(|_, tx| tx.quit())
+        .init(move || {
+            let mut state = State {
+                handle: Some(handle),
+                settings: Some(panel_settings),
+                spanish,
+                dark,
+                trace,
+                ..Default::default()
+            };
+            if let Some(path) = path {
+                state.open(path.into())
+            }
+            state
+        });
     if trace.is_some() {
         let mut first = true;
-        app = app
+        panel = panel
             .on_frame_presented(move |f| {
                 if first && let Some(at) = f.presented_at() {
                     eprintln!("first_us={}", at.duration_since(start).as_micros());
@@ -412,5 +438,19 @@ fn main() {
                 )
             });
     }
-    rune_updater::attach!(app).run();
+    rune::run_windows_with(rune::RunOptions::default(), |_| {
+        vec![
+            rune::WindowSpec::from_app("main", panel).boxed(),
+            rune::WindowSpec::from_app("settings", settings_app)
+                .configured_options(
+                    rune::WindowOptions {
+                        visible: false,
+                        min_size: Some((640., 480.)),
+                        ..Default::default()
+                    }
+                    .into(),
+                )
+                .boxed(),
+        ]
+    });
 }
