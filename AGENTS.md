@@ -1,6 +1,6 @@
 # Instrucciones para agentes
 
-Para las tareas comunes consulta `../mypc/AGENTS.md` · `../mypc/projects/marco/`. La compilación debe funcionar sin este repositorio privado.
+Para las tareas comunes consulta `../mypc-engineering/AGENTS.md` · `../mypc-platform/projects/marco/`. La compilación debe funcionar sin este repositorio privado.
 
 Marco (nombre provisional) es un visor de imágenes local para Linux. Abre
 capturas de Capturador y otras imágenes del equipo. Este repositorio contiene la
