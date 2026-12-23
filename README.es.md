@@ -16,7 +16,7 @@
 <p align="center"><a href="README.md">English</a> · <b>Español</b></p>
 
 <p align="center">
-  <a href="#descarga-marco-020-beta2">Descarga</a> · <a href="#my-pc-my-software">El proyecto</a> · <a href="#instalar-con-ia">Instalar con IA</a> · <a href="#instalación-manual">Instalación manual</a>
+  <a href="#funciones-destacadas">Funciones</a> · <a href="#descarga-marco-020-beta2">Descarga</a> · <a href="#my-pc-my-software">El proyecto</a> · <a href="#instalar-con-ia">Instalar con IA</a> · <a href="#instalación-manual">Instalación manual</a>
   · <a href="#rendimiento">Rendimiento</a> · <a href="#atajos">Atajos</a>
 </p>
 
@@ -24,19 +24,20 @@
 
 Abre una captura con **Abrir** o soltando el archivo sobre la ventana. Las imágenes pequeñas conservan su tamaño original; las grandes se ajustan sin pasar del 100 %.
 
-**Copia texto de una imagen**
-Pulsa **Texto** (`Ctrl+T`) y haz clic en una palabra de la imagen o arrastra para seleccionar varias. Haz clic derecho y elige **Copiar**, o pulsa `Ctrl+C`. **Copiar todo** conserva la selección. Sin selección, `Ctrl+C` copia todo. El botón muestra un ✓ al terminar.
+## Funciones destacadas
 
-**Ver texto** abre un panel inferior donde puedes leer el resultado en español e inglés y seleccionar incluso parte de una palabra. `Esc` cierra primero el menú, después el panel y por último el modo Texto.
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/assets/features/ocr-es.webp" alt="Seleccionando y copiando texto directamente de un cartel en Marco"><br><b>Copia texto de una imagen</b><br>Pulsa <b>Texto</b> (<code>Ctrl+T</code>), haz clic en una palabra o arrastra sobre varias y copia con <code>Ctrl+C</code>. Sin selección, <code>Ctrl+C</code> copia todo.</td>
+    <td width="50%" valign="top"><img src="docs/assets/features/browse-es.webp" alt="Recorriendo las imágenes de una carpeta con las flechas del teclado"><br><b>Sin biblioteca</b><br>Abre una captura y recorre el resto de la carpeta con las flechas, sin importar nada.</td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center" valign="top"><img src="docs/assets/features/zoom-es.webp" width="420" alt="Ampliando una foto de paisaje suavemente alrededor del cursor"><br><b>Zoom hasta el 3200 %</b><br>La rueda amplía justo donde apunta el cursor.</td>
+  </tr>
+</table>
 
-**Sin conexión**
-Marco procesa la imagen en tu equipo y no guarda el texto en disco.
-
-**Sin biblioteca**
-Abre una captura y recorre las demás con las flechas, sin importar la carpeta.
-
-**Zoom hasta el 3200 %**
-La rueda amplía justo donde apunta el cursor.
+- **Ver texto**: abre un panel inferior para leer el resultado en español e inglés y seleccionar incluso parte de una palabra. `Esc` cierra primero el menú, después el panel y por último el modo Texto.
+- **Sin conexión**: Marco procesa la imagen en tu equipo y no guarda el texto en disco.
 
 ## Descarga Marco 0.2.0-beta.2
 

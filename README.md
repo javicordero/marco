@@ -16,7 +16,7 @@
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
 <p align="center">
-  <a href="#download-marco-020-beta2">Download</a> · <a href="#my-pc-my-software">The project</a> · <a href="#install-with-ai">Install with AI</a> · <a href="#manual-installation">Manual installation</a>
+  <a href="#features">Features</a> · <a href="#download-marco-020-beta2">Download</a> · <a href="#my-pc-my-software">The project</a> · <a href="#install-with-ai">Install with AI</a> · <a href="#manual-installation">Manual installation</a>
   · <a href="#performance">Performance</a> · <a href="#shortcuts">Shortcuts</a>
 </p>
 
@@ -24,19 +24,20 @@
 
 Open a screenshot with **Open** or by dropping the file onto the window. Small pictures keep their original size; large ones fit without going past 100%.
 
-**Copy text from an image**
-Choose **Text** (`Ctrl+T`), then click a word in the image or drag across several words. Right-click and choose **Copy**, or press `Ctrl+C`. **Copy all** keeps your selection. With nothing selected, `Ctrl+C` copies everything. A check mark confirms the copy.
+## Features
 
-**View text** opens a bottom panel where you can review the recognized Spanish and English text and select even part of a word. `Esc` closes the menu first, then the panel, then Text mode.
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/assets/features/ocr.webp" alt="Selecting and copying text directly from a poster inside Marco"><br><b>Copy text from an image</b><br>Choose <b>Text</b> (<code>Ctrl+T</code>), click a word or drag across several, and copy with <code>Ctrl+C</code>. With nothing selected, <code>Ctrl+C</code> copies everything.</td>
+    <td width="50%" valign="top"><img src="docs/assets/features/browse.webp" alt="Browsing through pictures in a folder with the arrow keys"><br><b>No library</b><br>Open a screenshot and browse the rest of the folder with the arrow keys, without importing anything.</td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center" valign="top"><img src="docs/assets/features/zoom.webp" width="420" alt="Zooming smoothly into a landscape image around the cursor"><br><b>Zoom up to 3200%</b><br>The wheel zooms exactly where the cursor points.</td>
+  </tr>
+</table>
 
-**Offline**
-Marco processes the picture on your computer and does not save the text to disk.
-
-**No library**
-Open a screenshot and browse the rest with the arrow keys, without importing the folder.
-
-**Zoom up to 3200%**
-The wheel zooms exactly where the cursor points.
+- **View text**: opens a bottom panel to review the recognized Spanish and English text and select even part of a word. `Esc` closes the menu first, then the panel, then Text mode.
+- **Offline**: Marco processes the picture on your computer and never saves the recognized text to disk.
 
 ## Download Marco 0.2.0-beta.2
 
