@@ -77,7 +77,7 @@ configuración y bus privados para cambiar de esquema.
 ## Imágenes de los README
 
 Generar el mapa con `node ../mypc-platform/mapa-readme.mjs marco docs/assets`.
-La tarjeta #008 queda sin dibujo hasta la publicación de la web. Las vistas
+La tarjeta de Marco es la #003. Las vistas
 oscuras muestran el PNG de ejemplo `docs/capturas/actual/panel-lote-oscuro.png`
 de [Capturador](https://github.com/javicordero/capturador/tree/a9e9206/docs/capturas),
 escena Rune del panel con datos sintéticos, no una captura personal. Véase

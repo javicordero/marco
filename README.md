@@ -31,7 +31,7 @@ Open a screenshot with **Open** or by dropping the file onto the window. Small p
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/assets/features/ocr.webp" alt="Selecting a sentence on a NASA poster and copying it as text"><br><b>Copy text from an image</b><br>Choose <b>Text</b> (<code>Ctrl+T</code>), click a word or drag across several, and copy with <code>Ctrl+C</code>. With nothing selected, <code>Ctrl+C</code> copies everything.</td>
-    <td width="50%" valign="top"><img src="docs/assets/features/offline.webp" alt="A counter dropping to 0 bytes sent to the cloud"><br><b>Nothing leaves your computer</b><br>Marco recognizes the text locally and never saves it to disk. No accounts, no telemetry.</td>
+    <td width="50%" valign="top"><img src="docs/assets/features/offline.webp" alt="Turning on airplane mode and still reading all the text of a poster"><br><b>Nothing leaves your computer</b><br>Marco recognizes the text locally and never saves it to disk. No accounts, no telemetry.</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/assets/features/browse.webp" alt="Moving through posters and paintings in a folder with the right arrow key"><br><b>No library</b><br>Open a screenshot and browse the rest of the folder with the arrow keys, without importing anything.</td>

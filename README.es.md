@@ -31,7 +31,7 @@ Abre una captura con **Abrir** o soltando el archivo sobre la ventana. Las imág
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/assets/features/ocr-es.webp" alt="Seleccionando una frase de un póster de la NASA y copiándola como texto"><br><b>Copia texto de una imagen</b><br>Pulsa <b>Texto</b> (<code>Ctrl+T</code>), haz clic en una palabra o arrastra sobre varias y copia con <code>Ctrl+C</code>. Sin selección, <code>Ctrl+C</code> copia todo.</td>
-    <td width="50%" valign="top"><img src="docs/assets/features/offline-es.webp" alt="Un contador que baja hasta 0 bytes enviados a la nube"><br><b>Nada sale de tu equipo</b><br>Marco reconoce el texto en local y no lo guarda en disco. Sin cuentas ni telemetría.</td>
+    <td width="50%" valign="top"><img src="docs/assets/features/offline-es.webp" alt="Activando el modo avión y leyendo igualmente todo el texto de un póster"><br><b>Nada sale de tu equipo</b><br>Marco reconoce el texto en local y no lo guarda en disco. Sin cuentas ni telemetría.</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/assets/features/browse-es.webp" alt="Pasando pósteres y cuadros de una carpeta con la flecha derecha"><br><b>Sin biblioteca</b><br>Abre una captura y recorre el resto de la carpeta con las flechas, sin importar nada.</td>
