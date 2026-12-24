@@ -16,7 +16,7 @@
 <p align="center"><a href="README.md">English</a> · <b>Español</b></p>
 
 <p align="center">
-  <a href="#funciones-destacadas">Funciones</a> · <a href="#descarga-marco-020-beta2">Descarga</a> · <a href="#my-pc-my-software">El proyecto</a> · <a href="#instalar-con-ia">Instalar con IA</a> · <a href="#instalación-manual">Instalación manual</a>
+  <a href="#funciones-destacadas">Funciones</a> · <a href="#my-pc-my-software">El proyecto</a> · <a href="#descarga-marco-020-beta2">Descarga</a> · <a href="#instalar-con-ia">Instalar con IA</a> · <a href="#instalación-manual">Instalación manual</a>
   · <a href="#rendimiento">Rendimiento</a> · <a href="#atajos">Atajos</a>
 </p>
 
@@ -43,6 +43,18 @@ Abre una captura con **Abrir** o soltando el archivo sobre la ventana. Las imág
 
 ![Marco con una frase seleccionada en un póster de la NASA, lista para copiar](docs/assets/view-es.png)
 
+## My PC, My Software
+
+<p align="center"><a href="https://mypcmysoftware.com/"><img src="docs/assets/mypc-suite.webp" width="100%" alt="My PC My Software: un ordenador antiguo escribe 4 8 15 16 23 42 en su pantalla"></a></p>
+
+Marco es el proyecto **#003** de **My PC, My Software**. Os cuento:
+
+Llevaba un tiempo con ganas de desarrollar algo, pero no se me ocurría nada… Entonces se me ocurrió: ¿por qué no todo?
+
+Instalé un Arch Linux vacío y empecé a desarrollar cada aplicación que necesitaba.
+
+[Descubre My PC, My Software →](https://mypcmysoftware.com/)
+
 ## Descarga Marco 0.2.0-beta.2
 
 Versión preliminar beta para Linux y Windows. Los paquetes de Linux están compilados en Ubuntu 24.04 (glibc 2.39 o posterior); el objetivo en Windows es Windows 11 x64. El instalador de Windows no lleva firma, así que SmartScreen puede avisar antes de instalar.
@@ -55,14 +67,6 @@ Versión preliminar beta para Linux y Windows. Los paquetes de Linux están comp
 | Linux x86_64 | [AppImage](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x86_64.AppImage) |
 
 [SHA256SUMS](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/SHA256SUMS) · [Notas de la versión](https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.2)
-
-## My PC, My Software
-
-Llevaba un tiempo con ganas de desarrollar algo, pero no se me ocurría nada… Entonces se me ocurrió: ¿por qué no todo?
-
-Instalé un Arch Linux vacío y empecé a desarrollar cada aplicación que necesitaba. Marco se convirtió en el proyecto **#003** porque Capturador guardaba capturas, pero nada las abría: necesitaba un visor para leerlas, ampliar la letra pequeña y copiar su texto.
-
-[Descubre My PC, My Software →](https://mypcmysoftware.com/)
 
 ## Instalar con IA
 

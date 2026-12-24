@@ -16,7 +16,7 @@
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
 <p align="center">
-  <a href="#features">Features</a> · <a href="#download-marco-020-beta2">Download</a> · <a href="#my-pc-my-software">The project</a> · <a href="#install-with-ai">Install with AI</a> · <a href="#manual-installation">Manual installation</a>
+  <a href="#features">Features</a> · <a href="#my-pc-my-software">The project</a> · <a href="#download-marco-020-beta2">Download</a> · <a href="#install-with-ai">Install with AI</a> · <a href="#manual-installation">Manual installation</a>
   · <a href="#performance">Performance</a> · <a href="#shortcuts">Shortcuts</a>
 </p>
 
@@ -43,6 +43,18 @@ Open a screenshot with **Open** or by dropping the file onto the window. Small p
 
 ![Marco with a sentence selected on a NASA poster, ready to copy](docs/assets/view-en.png)
 
+## My PC, My Software
+
+<p align="center"><a href="https://mypcmysoftware.com/en/"><img src="docs/assets/mypc-suite.webp" width="100%" alt="My PC My Software: a vintage computer typing 4 8 15 16 23 42 on its screen"></a></p>
+
+Marco is project **#003** in **My PC, My Software**. Here’s the story:
+
+I wanted to build something, but I couldn’t decide what. Then I thought: why not everything?
+
+I started with a bare Arch Linux install and began building every app I needed.
+
+[Explore My PC, My Software →](https://mypcmysoftware.com/en/)
+
 ## Download Marco 0.2.0-beta.2
 
 Beta pre-release for Linux and Windows. Linux packages are built on Ubuntu 24.04 (glibc 2.39 or later); Windows 11 x64 is the target. The Windows installer is unsigned, so SmartScreen may warn before installing.
@@ -55,14 +67,6 @@ Beta pre-release for Linux and Windows. Linux packages are built on Ubuntu 24.04
 | Linux x86_64 | [AppImage](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x86_64.AppImage) |
 
 [SHA256SUMS](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/SHA256SUMS) · [Release notes](https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.2)
-
-## My PC, My Software
-
-I wanted to build something, but I couldn't decide what. Then I thought: why not everything?
-
-I started with a bare Arch Linux install and began building every app I needed. Marco became **#003** because Capturador saved screenshots, but nothing opened them: I needed a viewer to read them, zoom into the small print and copy its text.
-
-[Explore My PC, My Software →](https://mypcmysoftware.com/en/)
 
 ## Install with AI
 
