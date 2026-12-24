@@ -20,7 +20,9 @@
   · <a href="#rendimiento">Rendimiento</a> · <a href="#atajos">Atajos</a>
 </p>
 
-![Marco muestra un cartel con texto en una ventana oscura](docs/assets/view-es.png)
+[![Marco en acción: copiar texto de un póster, recorrer una carpeta y hacer zoom](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003-es.webp)](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003-es.mp4)
+
+[Descargar el vídeo con sonido](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003-es.mp4) · 0:34 · MP4 · 1080p60 · 17 MB
 
 Abre una captura con **Abrir** o soltando el archivo sobre la ventana. Las imágenes pequeñas conservan su tamaño original; las grandes se ajustan sin pasar del 100 %.
 
@@ -28,16 +30,18 @@ Abre una captura con **Abrir** o soltando el archivo sobre la ventana. Las imág
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/assets/features/ocr-es.webp" alt="Seleccionando y copiando texto directamente de un cartel en Marco"><br><b>Copia texto de una imagen</b><br>Pulsa <b>Texto</b> (<code>Ctrl+T</code>), haz clic en una palabra o arrastra sobre varias y copia con <code>Ctrl+C</code>. Sin selección, <code>Ctrl+C</code> copia todo.</td>
-    <td width="50%" valign="top"><img src="docs/assets/features/browse-es.webp" alt="Recorriendo las imágenes de una carpeta con las flechas del teclado"><br><b>Sin biblioteca</b><br>Abre una captura y recorre el resto de la carpeta con las flechas, sin importar nada.</td>
+    <td width="50%" valign="top"><img src="docs/assets/features/ocr-es.webp" alt="Seleccionando una frase de un póster de la NASA y copiándola como texto"><br><b>Copia texto de una imagen</b><br>Pulsa <b>Texto</b> (<code>Ctrl+T</code>), haz clic en una palabra o arrastra sobre varias y copia con <code>Ctrl+C</code>. Sin selección, <code>Ctrl+C</code> copia todo.</td>
+    <td width="50%" valign="top"><img src="docs/assets/features/offline-es.webp" alt="Un contador que baja hasta 0 bytes enviados a la nube"><br><b>Nada sale de tu equipo</b><br>Marco reconoce el texto en local y no lo guarda en disco. Sin cuentas ni telemetría.</td>
   </tr>
   <tr>
-    <td colspan="2" align="center" valign="top"><img src="docs/assets/features/zoom-es.webp" width="420" alt="Ampliando una foto de paisaje suavemente alrededor del cursor"><br><b>Zoom hasta el 3200 %</b><br>La rueda amplía justo donde apunta el cursor.</td>
+    <td width="50%" valign="top"><img src="docs/assets/features/browse-es.webp" alt="Pasando pósteres y cuadros de una carpeta con la flecha derecha"><br><b>Sin biblioteca</b><br>Abre una captura y recorre el resto de la carpeta con las flechas, sin importar nada.</td>
+    <td width="50%" valign="top"><img src="docs/assets/features/zoom-es.webp" alt="Ampliando la visera de un astronauta hasta que aparece Neil Armstrong en el reflejo"><br><b>Zoom hasta el 3200 %</b><br>La rueda amplía justo donde apunta el cursor.</td>
   </tr>
 </table>
 
 - **Ver texto**: abre un panel inferior para leer el resultado en español e inglés y seleccionar incluso parte de una palabra. `Esc` cierra primero el menú, después el panel y por último el modo Texto.
-- **Sin conexión**: Marco procesa la imagen en tu equipo y no guarda el texto en disco.
+
+![Marco con una frase seleccionada en un póster de la NASA, lista para copiar](docs/assets/view-es.png)
 
 ## Descarga Marco 0.2.0-beta.2
 

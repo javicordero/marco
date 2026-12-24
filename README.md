@@ -20,7 +20,9 @@
   · <a href="#performance">Performance</a> · <a href="#shortcuts">Shortcuts</a>
 </p>
 
-![Marco showing a poster with text in a dark window](docs/assets/view-en.png)
+[![Marco in action: copying text from a poster, browsing a folder and zooming in](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003.webp)](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003.mp4)
+
+[Download the video with sound](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003.mp4) · 0:34 · MP4 · 1080p60 · 17 MB
 
 Open a screenshot with **Open** or by dropping the file onto the window. Small pictures keep their original size; large ones fit without going past 100%.
 
@@ -28,16 +30,18 @@ Open a screenshot with **Open** or by dropping the file onto the window. Small p
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/assets/features/ocr.webp" alt="Selecting and copying text directly from a poster inside Marco"><br><b>Copy text from an image</b><br>Choose <b>Text</b> (<code>Ctrl+T</code>), click a word or drag across several, and copy with <code>Ctrl+C</code>. With nothing selected, <code>Ctrl+C</code> copies everything.</td>
-    <td width="50%" valign="top"><img src="docs/assets/features/browse.webp" alt="Browsing through pictures in a folder with the arrow keys"><br><b>No library</b><br>Open a screenshot and browse the rest of the folder with the arrow keys, without importing anything.</td>
+    <td width="50%" valign="top"><img src="docs/assets/features/ocr.webp" alt="Selecting a sentence on a NASA poster and copying it as text"><br><b>Copy text from an image</b><br>Choose <b>Text</b> (<code>Ctrl+T</code>), click a word or drag across several, and copy with <code>Ctrl+C</code>. With nothing selected, <code>Ctrl+C</code> copies everything.</td>
+    <td width="50%" valign="top"><img src="docs/assets/features/offline.webp" alt="A counter dropping to 0 bytes sent to the cloud"><br><b>Nothing leaves your computer</b><br>Marco recognizes the text locally and never saves it to disk. No accounts, no telemetry.</td>
   </tr>
   <tr>
-    <td colspan="2" align="center" valign="top"><img src="docs/assets/features/zoom.webp" width="420" alt="Zooming smoothly into a landscape image around the cursor"><br><b>Zoom up to 3200%</b><br>The wheel zooms exactly where the cursor points.</td>
+    <td width="50%" valign="top"><img src="docs/assets/features/browse.webp" alt="Moving through posters and paintings in a folder with the right arrow key"><br><b>No library</b><br>Open a screenshot and browse the rest of the folder with the arrow keys, without importing anything.</td>
+    <td width="50%" valign="top"><img src="docs/assets/features/zoom.webp" alt="Zooming into an astronaut’s visor until Neil Armstrong appears in the reflection"><br><b>Zoom up to 3200%</b><br>The wheel zooms exactly where the cursor points.</td>
   </tr>
 </table>
 
 - **View text**: opens a bottom panel to review the recognized Spanish and English text and select even part of a word. `Esc` closes the menu first, then the panel, then Text mode.
-- **Offline**: Marco processes the picture on your computer and never saves the recognized text to disk.
+
+![Marco with a sentence selected on a NASA poster, ready to copy](docs/assets/view-en.png)
 
 ## Download Marco 0.2.0-beta.2
 
