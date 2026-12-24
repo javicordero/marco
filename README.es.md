@@ -47,7 +47,15 @@ Abre una captura con **Abrir** o soltando el archivo sobre la ventana. Las imág
 
 <p align="center"><a href="https://mypcmysoftware.com/"><img src="docs/assets/mypc-suite.webp" width="100%" alt="My PC My Software: un ordenador antiguo escribe 4 8 15 16 23 42 en su pantalla"></a></p>
 
-Marco es el proyecto **#003** de **My PC, My Software**. Os cuento:
+Marco es el proyecto **#003** de **My PC, My Software**.
+
+Los otros proyectos:
+
+- **#001** [Capturador](https://github.com/javicordero/capturador): Capturas de pantalla en lote.
+- **#002** [Cacharrito](https://github.com/javicordero/cacharrito): Terminal que te sugiere comandos mientras escribes.
+- **#004** [Cajonera](https://github.com/javicordero/cajonera): Gestor de archivos para Linux y Windows.
+
+Os cuento:
 
 Llevaba un tiempo con ganas de desarrollar algo, pero no se me ocurría nada… Entonces se me ocurrió: ¿por qué no todo?
 
