@@ -1,22 +1,22 @@
 # Instalación y distribución
 
-## Paquetes de la beta 0.2.0-beta.2
+## Paquetes de la beta 0.2.0-beta.3
 
 Descarga los artefactos y `SHA256SUMS` de la
-[versión preliminar](https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.2).
+[versión preliminar](https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.3).
 Son las mismas cuatro descargas de usuario que publica Capturador; las
 pre-releases no llevan el canal firmado de actualización (`.bin`/`.update`),
 reservado al canal estable, así que esta beta se actualiza a mano.
 
 | Plataforma | Artefacto |
 | --- | --- |
-| Windows x64 | `Marco-0.2.0-beta.2-x64-setup.exe` (instalador Inno por usuario) |
-| Debian / Ubuntu amd64 | `marco_0.2.0.beta.2-1_amd64.deb` |
-| Linux x86_64 | `Marco-0.2.0-beta.2-x86_64.tar.gz` (por usuario) |
-| Linux x86_64 | `Marco-0.2.0-beta.2-x86_64.AppImage` (portable) |
+| Windows x64 | `Marco-0.2.0-beta.3-x64-setup.exe` (instalador Inno por usuario) |
+| Debian / Ubuntu amd64 | `marco_0.2.0.beta.3-1_amd64.deb` |
+| Linux x86_64 | `Marco-0.2.0-beta.3-x86_64.tar.gz` (por usuario) |
+| Linux x86_64 | `Marco-0.2.0-beta.3-x86_64.AppImage` (portable) |
 
-Los paquetes de Linux de la release están compilados en Ubuntu 24.04:
-requieren **glibc 2.39 o posterior**. Necesitas una sesión Wayland o X11,
+Los paquetes de Linux de la release están compilados en Ubuntu 22.04:
+requieren **glibc 2.35 o posterior**. Necesitas una sesión Wayland o X11,
 controladores Vulkan, Bash y Python 3, y un portal de archivos operativo.
 El binario enlaza directamente solo libc, libstdc++ y libgcc_s; Rune carga
 libxkbcommon, libwayland-client, libxcb y Vulkan en ejecución. El motor OCR
@@ -45,8 +45,8 @@ Desde el directorio de descarga, sin sudo:
 
 ```sh
 sha256sum -c SHA256SUMS
-tar -xzf Marco-0.2.0-beta.2-x86_64.tar.gz
-cd Marco-0.2.0-beta.2-x86_64
+tar -xzf Marco-0.2.0-beta.3-x86_64.tar.gz
+cd Marco-0.2.0-beta.3-x86_64
 bash install.sh --register
 ~/.local/bin/marco --version
 ```
@@ -60,7 +60,7 @@ APNG, JPEG, WebP, GIF, BMP, TIFF, ICO y Netpbm. Para desinstalarla ejecuta
 ### Linux .deb (Debian/Ubuntu)
 
 ```sh
-sudo apt install ./marco_0.2.0.beta.2-1_amd64.deb
+sudo apt install ./marco_0.2.0.beta.3-1_amd64.deb
 marco --version
 ```
 
@@ -72,13 +72,13 @@ controlador Vulkan, el portal de archivos del escritorio y `zenity|kdialog`.
 ### Linux AppImage
 
 ```sh
-chmod +x Marco-0.2.0-beta.2-x86_64.AppImage
-./Marco-0.2.0-beta.2-x86_64.AppImage --version
-./Marco-0.2.0-beta.2-x86_64.AppImage
+chmod +x Marco-0.2.0-beta.3-x86_64.AppImage
+./Marco-0.2.0-beta.3-x86_64.AppImage --version
+./Marco-0.2.0-beta.3-x86_64.AppImage
 ```
 
-Sin instalación: borrar el archivo lo desinstala. Se actualiza descargando
-la versión nueva (no usa el actualizador firmado). Puede empaquetar las
+Sin instalación: borrar el archivo lo desinstala. Se actualiza con
+AppImageUpdate o descargando la versión nueva (no usa el actualizador firmado). Puede empaquetar las
 bibliotecas con `linuxdeploy`, pero si falta alguna usa las del sistema; en
 Ubuntu 24.04 puede hacer falta `libfuse2t64` para ejecutarlo sin
 `--appimage-extract-and-run`.
@@ -96,7 +96,7 @@ necesita acceso privado: el repositorio es público.
 
 El suelo de glibc de un binario compilado desde el código depende de la
 distro que compila (en Arch, glibc 2.44 o posterior); los paquetes de la
-release se compilan en Ubuntu 24.04 (glibc 2.39) para llegar a más sistemas.
+release se compilan en Ubuntu 22.04 (glibc 2.35) para llegar a más sistemas.
 
 Según [Rune a32440d](https://github.com/anomalyco/rune/blob/a32440d3cf787e90bb9eafcf6618ea1b67eadfac/crates/rune/README.md#linux-system-packages),
 en Debian/Ubuntu las bibliotecas de ejecución se llaman `libxkbcommon0` y

@@ -7,8 +7,8 @@
 <p align="center">Visor local de imágenes para Linux y Windows · Proyecto #003 de <em>My PC, My Software</em></p>
 
 <p align="center">
-  <a href="https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.2"><img alt="Linux · 0.2.0-beta.2" src="https://img.shields.io/badge/Linux-0.2.0--beta.2-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=linux&amp;logoColor=91BBFF"></a>
-  <a href="https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.2"><img alt="Windows x64 · 0.2.0-beta.2" src="https://img.shields.io/badge/Windows_x64-0.2.0--beta.2-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCI%2BPHBhdGggZmlsbD0iI0ZGNjg2OCIgZD0iTTAgMy40NDlMOS43NSAyLjF2OS40NTFIMG0xMC45NDktOS42MDJMMjQgMHYxMS40SDEwLjk0OU0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OU0xMC45NDkgMTIuNkgyNFYyNGwtMTIuOS0xLjgwMSIvPjwvc3ZnPg%3D%3D"></a>
+  <a href="https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.3"><img alt="Linux · 0.2.0-beta.3" src="https://img.shields.io/badge/Linux-0.2.0--beta.3-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=linux&amp;logoColor=91BBFF"></a>
+  <a href="https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.3"><img alt="Windows x64 · 0.2.0-beta.3" src="https://img.shields.io/badge/Windows_x64-0.2.0--beta.3-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCI%2BPHBhdGggZmlsbD0iI0ZGNjg2OCIgZD0iTTAgMy40NDlMOS43NSAyLjF2OS40NTFIMG0xMC45NDktOS42MDJMMjQgMHYxMS40SDEwLjk0OU0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OU0xMC45NDkgMTIuNkgyNFYyNGwtMTIuOS0xLjgwMSIvPjwvc3ZnPg%3D%3D"></a>
   <a href="Cargo.toml"><img alt="Rust + Rune" src="https://img.shields.io/badge/Rust-Rune-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=rust&amp;logoColor=91BBFF"></a><br>
   <a href="https://x.com/javicordero_dev"><img alt="X: @javicordero_dev" src="https://img.shields.io/badge/-@javicordero__dev-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=x&amp;logoColor=91BBFF"></a>
 </p>
@@ -16,7 +16,7 @@
 <p align="center"><a href="README.md">English</a> · <b>Español</b></p>
 
 <p align="center">
-  <a href="#funciones-destacadas">Funciones</a> · <a href="#my-pc-my-software">El proyecto</a> · <a href="#descarga-marco-020-beta2">Descarga</a> · <a href="#instalar-con-ia">Instalar con IA</a> · <a href="#instalación-manual">Instalación manual</a>
+  <a href="#funciones-destacadas">Funciones</a> · <a href="#my-pc-my-software">El proyecto</a> · <a href="#descarga-marco-020-beta3">Descarga</a> · <a href="#instalar-con-ia">Instalar con IA</a> · <a href="#instalación-manual">Instalación manual</a>
   · <a href="#rendimiento">Rendimiento</a> · <a href="#atajos">Atajos</a>
 </p>
 
@@ -63,18 +63,18 @@ Instalé un Arch Linux vacío y empecé a desarrollar cada aplicación que neces
 
 [Descubre My PC, My Software →](https://mypcmysoftware.com/)
 
-## Descarga Marco 0.2.0-beta.2
+## Descarga Marco 0.2.0-beta.3
 
-Versión preliminar beta para Linux y Windows. Los paquetes de Linux están compilados en Ubuntu 24.04 (glibc 2.39 o posterior); el objetivo en Windows es Windows 11 x64. El instalador de Windows no lleva firma, así que SmartScreen puede avisar antes de instalar.
+Versión preliminar beta para Linux y Windows. Los paquetes de Linux están compilados en Ubuntu 22.04 (glibc 2.35 o posterior); el objetivo en Windows es Windows 11 x64. El instalador de Windows no lleva firma, así que SmartScreen puede avisar antes de instalar.
 
 | Plataforma | Descarga directa |
 | --- | --- |
-| Windows x64 | [Instalador (.exe)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x64-setup.exe) |
-| Debian / Ubuntu amd64 | [Paquete (.deb)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/marco_0.2.0.beta.2-1_amd64.deb) |
-| Linux x86_64 | [Instalación por usuario (.tar.gz)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x86_64.tar.gz) |
-| Linux x86_64 | [AppImage](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x86_64.AppImage) |
+| Windows x64 | [Instalador (.exe)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/Marco-0.2.0-beta.3-x64-setup.exe) |
+| Debian / Ubuntu amd64 | [Paquete (.deb)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/marco_0.2.0.beta.3-1_amd64.deb) |
+| Linux x86_64 | [Instalación por usuario (.tar.gz)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/Marco-0.2.0-beta.3-x86_64.tar.gz) |
+| Linux x86_64 | [AppImage](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/Marco-0.2.0-beta.3-x86_64.AppImage) |
 
-[SHA256SUMS](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/SHA256SUMS) · [Notas de la versión](https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.2)
+[SHA256SUMS](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/SHA256SUMS) · [Notas de la versión](https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.3)
 
 ## Instalar con IA
 
@@ -82,8 +82,8 @@ Para instalar el tarball de Linux con un agente, copia este bloque en un agente 
 
 ```text
 Instala Marco para mi usuario de Linux desde la beta
-https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.2 (público).
-Descarga Marco-0.2.0-beta.2-x86_64.tar.gz y SHA256SUMS en un mismo directorio,
+https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.3 (público).
+Descarga Marco-0.2.0-beta.3-x86_64.tar.gz y SHA256SUMS en un mismo directorio,
 comprueba los requisitos en docs/packaging.md, verifica sha256sum -c SHA256SUMS,
 extrae y ejecuta:
 bash install.sh --register
@@ -100,7 +100,7 @@ Para compilar desde el código, clona el repositorio público y ejecuta `bash pa
 
 ### Windows x64
 
-[Descarga el instalador de la beta (.exe)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/Marco-0.2.0-beta.2-x64-setup.exe) y comprueba [SHA256SUMS](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.2/SHA256SUMS) y las [notas de la versión](https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.2) antes de ejecutar el instalador sin firma. Se instala para tu usuario en `%LOCALAPPDATA%\Programs\marco`, sin administrador; abre Marco desde Inicio. El objetivo es Windows 11 x64; el instalador bloquea Windows de 32 bits. Marco no cambia tu visor predeterminado en Windows: ajústalo en Configuración → Aplicaciones → Aplicaciones predeterminadas si quieres.
+[Descarga el instalador de la beta (.exe)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/Marco-0.2.0-beta.3-x64-setup.exe) y comprueba [SHA256SUMS](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/SHA256SUMS) y las [notas de la versión](https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.3) antes de ejecutar el instalador sin firma. Se instala para tu usuario en `%LOCALAPPDATA%\Programs\marco`, sin administrador; abre Marco desde Inicio. El objetivo es Windows 11 x64; el instalador bloquea Windows de 32 bits. Marco no cambia tu visor predeterminado en Windows: ajústalo en Configuración → Aplicaciones → Aplicaciones predeterminadas si quieres.
 
 <details>
 <summary>Compilar la última versión para Windows</summary>
@@ -120,22 +120,22 @@ cargo build --release --locked
 
 ### Linux
 
-Necesitas una sesión Wayland o X11, controladores gráficos Vulkan, Bash, Python 3 y un portal de archivos operativo; los binarios enlazan directamente solo libc/libstdc++/libgcc_s y cargan libxkbcommon, libwayland-client y Vulkan en ejecución. El motor OCR y sus datos en español e inglés van embebidos: no hace falta ningún `tesseract` del sistema. [Requisitos de Linux y rutas](docs/packaging.md). Los paquetes de la release están compilados en Ubuntu 24.04 (glibc 2.39 o posterior).
+Necesitas una sesión Wayland o X11, controladores gráficos Vulkan, Bash, Python 3 y un portal de archivos operativo; los binarios enlazan directamente solo libc/libstdc++/libgcc_s y cargan libxkbcommon, libwayland-client y Vulkan en ejecución. El motor OCR y sus datos en español e inglés van embebidos: no hace falta ningún `tesseract` del sistema. [Requisitos de Linux y rutas](docs/packaging.md). Los paquetes de la release están compilados en Ubuntu 22.04 (glibc 2.35 o posterior).
 
 ```bash
 # Tarball por usuario, sin raíz (conserva tus elecciones de visor):
 sha256sum -c SHA256SUMS
-tar -xzf Marco-0.2.0-beta.2-x86_64.tar.gz
-cd Marco-0.2.0-beta.2-x86_64
+tar -xzf Marco-0.2.0-beta.3-x86_64.tar.gz
+cd Marco-0.2.0-beta.3-x86_64
 bash install.sh --register
 ~/.local/bin/marco --version
 
 # O paquete para Debian/Ubuntu (instalación de sistema; actualiza apt):
-sudo apt install ./marco_0.2.0.beta.2-1_amd64.deb
+sudo apt install ./marco_0.2.0.beta.3-1_amd64.deb
 
 # O la AppImage (sin instalar; se actualiza descargando el archivo nuevo):
-chmod +x Marco-0.2.0-beta.2-x86_64.AppImage
-./Marco-0.2.0-beta.2-x86_64.AppImage
+chmod +x Marco-0.2.0-beta.3-x86_64.AppImage
+./Marco-0.2.0-beta.3-x86_64.AppImage
 ```
 
 Ejecutar el instalador del tarball sin `--register` selecciona además Marco como visor predeterminado para los formatos compatibles; repite la instalación para actualizar. Para quitar la instalación del tarball, ejecuta `bash install.sh uninstall` desde el directorio extraído. Tus imágenes se quedan donde están.
