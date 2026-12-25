@@ -2,15 +2,16 @@
 
 Marco sigue el patrón común de la suite (véase la guía compartida,
 `standards/distribucion.md`): versión única desde `Cargo.toml`, instalador
-Inno por usuario en Windows y, en Linux, `.deb` para Debian/Ubuntu, tarball
-por usuario y AppImage portable. La release publica un único `SHA256SUMS`
+Inno por usuario en Windows y, en Linux, `.deb` para Debian/Ubuntu, `.rpm` para
+Fedora/openSUSE, tarball por usuario y AppImage portable. La release publica un único `SHA256SUMS`
 consolidado; los `<artefacto>.sha256` que emiten los scripts locales no se
 publican en la release.
 
 | Canal | Artefacto | Actualizador propio |
 |---|---|---|
 | Windows x64 | `Marco-<versión>-x64-setup.exe` (Inno por usuario, sin firma Authenticode) | Solo estable, vía el `.bin` firmado que publica la release |
-| Debian/Ubuntu amd64 | `marco_<versión.>-1_amd64.deb` (punto en el nombre de fichero, p. ej. `marco_0.2.0.beta.2-1_amd64.deb`; la versión interna del control conserva la `~` de Debian, `0.2.0~beta.2-1`) | No: actualiza `apt` |
+| Debian/Ubuntu amd64 | `marco-image-viewer_<versión.>-1_amd64.deb` (hasta la beta.3, `marco_…`; punto en el nombre de fichero, p. ej. `0.2.0.beta.3`; la versión interna del control conserva la `~` de Debian, `0.2.0~beta.2-1`) | No: actualiza `apt` |
+| Fedora/openSUSE x86_64 | `marco-image-viewer-<versión.>-1.x86_64.rpm` (mismo punto en el nombre; la versión interna conserva la `~`) | No: actualiza `dnf` o `zypper` |
 | Linux x86_64 | `Marco-<versión>-x86_64.tar.gz` (por usuario, `~/.local`) | Solo estable, vía el `.bin` firmado |
 | Linux x86_64 | `Marco-<versión>-x86_64.AppImage` (portable) | Con AppImageUpdate, o descargando la versión nueva |
 | Linux x86_64 | `Marco-<versión>-x86_64.AppImage.zsync` | Lo usa AppImageUpdate para bajar solo los cambios; no es una descarga de usuario |
@@ -55,8 +56,30 @@ Compilar en una distro más nueva sube el suelo de glibc del binario: el
 ```sh
 bash packaging/linux/build-tarball.sh   # compila y empaqueta
 bash packaging/linux/build-deb.sh --skip-build
+bash packaging/linux/build-rpm.sh --skip-build
 bash packaging/linux/build-appimage.sh --skip-build
 ```
+
+### RPM (Fedora, openSUSE y derivadas)
+
+`build-rpm.sh` empaqueta los mismos archivos que el `.deb`. Necesita
+`rpmbuild` (paquete `rpm` en Debian/Ubuntu, `rpm-build` en Fedora y openSUSE,
+`rpm-tools` en Arch). Las dependencias son nombres de biblioteca, así que un
+solo paquete sirve para todas las distribuciones; las que se cargan con
+`dlopen` se declaran a mano en el script. El paquete no va firmado:
+
+```sh
+sudo dnf install ./marco-image-viewer-<versión.>-1.x86_64.rpm                              # Fedora
+sudo zypper install --allow-unsigned-rpm ./marco-image-viewer-<versión.>-1.x86_64.rpm      # openSUSE
+```
+
+El `.rpm` y el `.deb` se llaman `marco-image-viewer` porque Debian, Ubuntu,
+Fedora y openSUSE ya distribuyen un `marco`, el gestor de ventanas de MATE: con el mismo nombre,
+una actualización del sistema sustituiría el visor por él. El ejecutable sigue
+siendo `marco`, así que se declaran incompatibles con él. El `.deb`
+nuevo sustituye al antiguo `marco` de las betas al instalarlo.
+
+### AppImage y dependencias
 
 El AppImage necesita `linuxdeploy` y `appimagetool` en `PATH` (o las
 variables `LINUXDEPLOY`/`APPIMAGETOOL`); el workflow de release descarga
