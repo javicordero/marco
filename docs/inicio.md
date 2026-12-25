@@ -8,14 +8,14 @@ contexto. Véanse [decisiones](decisiones.md), [pruebas](pruebas.md),
 ## 1. Encargo
 
 - **Nombre oficial:** Marco, provisional y pendiente de confirmar.
-- **Repositorio:** `javicordero/marco`, público desde el 2026-12-19 (beta 0.2.0-beta.2).
+- **Repositorio:** `javicordero/marco`, público desde el 2026-12-19; primera estable, 1.0.0.
 - **Objetivo:** ver imágenes locales en Linux, incluidas las capturas que genera
   Capturador, sin depender de otra aplicación.
-- **Plataformas:** Linux y Windows (beta 0.2.0-beta.3). El equipo de referencia
+- **Plataformas:** Linux y Windows (1.0.0). El equipo de referencia
   usa KDE Plasma con Wayland; X11 está por confirmar y Windows 11 x64 es el
   objetivo declarado, pendiente de la primera comprobación física.
 - **Identificador web:** `marco` (#003), reservado. Ficha en la guía común.
-- **Estado:** visor 0.2.0-beta.3 público para Linux x86_64 y Windows x64, revisión de Rune
+- **Estado:** visor 1.0.0 público para Linux x86_64 y Windows x64, revisión de Rune
   `a32440d`. Implementados los doce flujos y, después, el reconocimiento de
   texto (OCR) con motor embebido en el binario; ver los límites de las pruebas.
 

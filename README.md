@@ -7,8 +7,8 @@
 <p align="center">Local image viewer for Linux and Windows · Project #003 in <em>My PC, My Software</em></p>
 
 <p align="center">
-  <a href="https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.3"><img alt="Linux · 0.2.0-beta.3" src="https://img.shields.io/badge/Linux-0.2.0--beta.3-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=linux&amp;logoColor=91BBFF"></a>
-  <a href="https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.3"><img alt="Windows x64 · 0.2.0-beta.3" src="https://img.shields.io/badge/Windows_x64-0.2.0--beta.3-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCI%2BPHBhdGggZmlsbD0iI0ZGNjg2OCIgZD0iTTAgMy40NDlMOS43NSAyLjF2OS40NTFIMG0xMC45NDktOS42MDJMMjQgMHYxMS40SDEwLjk0OU0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OU0xMC45NDkgMTIuNkgyNFYyNGwtMTIuOS0xLjgwMSIvPjwvc3ZnPg%3D%3D"></a>
+  <a href="https://github.com/javicordero/marco/releases/tag/v1.0.0"><img alt="Linux · 1.0.0" src="https://img.shields.io/badge/Linux-1.0.0-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=linux&amp;logoColor=91BBFF"></a>
+  <a href="https://github.com/javicordero/marco/releases/tag/v1.0.0"><img alt="Windows x64 · 1.0.0" src="https://img.shields.io/badge/Windows_x64-1.0.0-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCI%2BPHBhdGggZmlsbD0iI0ZGNjg2OCIgZD0iTTAgMy40NDlMOS43NSAyLjF2OS40NTFIMG0xMC45NDktOS42MDJMMjQgMHYxMS40SDEwLjk0OU0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OU0xMC45NDkgMTIuNkgyNFYyNGwtMTIuOS0xLjgwMSIvPjwvc3ZnPg%3D%3D"></a>
   <a href="Cargo.toml"><img alt="Rust + Rune" src="https://img.shields.io/badge/Rust-Rune-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=rust&amp;logoColor=91BBFF"></a><br>
   <a href="https://x.com/javicordero_dev"><img alt="X: @javicordero_dev" src="https://img.shields.io/badge/-@javicordero__dev-164D9D?style=flat-square&amp;labelColor=161B26&amp;logo=x&amp;logoColor=91BBFF"></a>
 </p>
@@ -16,7 +16,7 @@
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
 <p align="center">
-  <a href="#features">Features</a> · <a href="#my-pc-my-software">The project</a> · <a href="#download-marco-020-beta3">Download</a> · <a href="#install-with-ai">Install with AI</a> · <a href="#manual-installation">Manual installation</a>
+  <a href="#features">Features</a> · <a href="#my-pc-my-software">The project</a> · <a href="#download-marco-100">Download</a> · <a href="#install-with-ai">Install with AI</a> · <a href="#manual-installation">Manual installation</a>
   · <a href="#performance">Performance</a> · <a href="#shortcuts">Shortcuts</a>
 </p>
 
@@ -63,27 +63,28 @@ I started with a bare Arch Linux install and began building every app I needed.
 
 [Explore My PC, My Software →](https://mypcmysoftware.com/en/)
 
-## Download Marco 0.2.0-beta.3
+## Download Marco 1.0.0
 
-Beta pre-release for Linux and Windows. Linux packages are built on Ubuntu 22.04 (glibc 2.35 or later); Windows 11 x64 is the target. The Windows installer is unsigned, so SmartScreen may warn before installing.
+For Linux and Windows. Linux packages are built on Ubuntu 22.04 (glibc 2.35 or later); Windows 11 x64 is the target. The Windows installer is unsigned, so SmartScreen may warn before installing.
 
 | Platform | Direct download |
 | --- | --- |
-| Windows x64 | [Installer (.exe)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/Marco-0.2.0-beta.3-x64-setup.exe) |
-| Debian / Ubuntu amd64 | [Package (.deb)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/marco_0.2.0.beta.3-1_amd64.deb) |
-| Linux x86_64 | [Per-user install (.tar.gz)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/Marco-0.2.0-beta.3-x86_64.tar.gz) |
-| Linux x86_64 | [AppImage](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/Marco-0.2.0-beta.3-x86_64.AppImage) |
+| Windows x64 | [Installer (.exe)](https://github.com/javicordero/marco/releases/download/v1.0.0/Marco-1.0.0-x64-setup.exe) |
+| Debian / Ubuntu amd64 | [Package (.deb)](https://github.com/javicordero/marco/releases/download/v1.0.0/marco-image-viewer_1.0.0-1_amd64.deb) |
+| Fedora / openSUSE x86_64 | [Package (.rpm)](https://github.com/javicordero/marco/releases/download/v1.0.0/marco-image-viewer-1.0.0-1.x86_64.rpm) |
+| Linux x86_64 | [Per-user install (.tar.gz)](https://github.com/javicordero/marco/releases/download/v1.0.0/Marco-1.0.0-x86_64.tar.gz) |
+| Linux x86_64 | [AppImage](https://github.com/javicordero/marco/releases/download/v1.0.0/Marco-1.0.0-x86_64.AppImage) |
 
-[SHA256SUMS](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/SHA256SUMS) · [Release notes](https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.3)
+[SHA256SUMS](https://github.com/javicordero/marco/releases/download/v1.0.0/SHA256SUMS) · [Release notes](https://github.com/javicordero/marco/releases/tag/v1.0.0)
 
 ## Install with AI
 
 To install the Linux tarball with an agent, paste this into an agent with terminal access. The per-user installation was tested on Arch Linux with Wayland.
 
 ```text
-Install Marco for my Linux user from the beta release
-https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.3 (public).
-Download Marco-0.2.0-beta.3-x86_64.tar.gz and SHA256SUMS into one directory,
+Install Marco for my Linux user from the release
+https://github.com/javicordero/marco/releases/tag/v1.0.0 (public).
+Download Marco-1.0.0-x86_64.tar.gz and SHA256SUMS into one directory,
 check the requirements in docs/packaging.md, verify sha256sum -c SHA256SUMS,
 extract and run:
 bash install.sh --register
@@ -100,7 +101,7 @@ To build from source instead, clone the public repository and run `bash packagin
 
 ### Windows x64
 
-[Download the beta installer (.exe)](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/Marco-0.2.0-beta.3-x64-setup.exe) and check [SHA256SUMS](https://github.com/javicordero/marco/releases/download/v0.2.0-beta.3/SHA256SUMS) and the [release notes](https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.3) before running the unsigned installer. It installs for your user in `%LOCALAPPDATA%\Programs\marco` without administrator access; open Marco from Start. Windows 11 x64 is the test target; 32-bit Windows is blocked by the installer. Marco does not change your default image viewer on Windows: set it in Settings → Apps → Default apps if you want it.
+[Download the installer (.exe)](https://github.com/javicordero/marco/releases/download/v1.0.0/Marco-1.0.0-x64-setup.exe) and check [SHA256SUMS](https://github.com/javicordero/marco/releases/download/v1.0.0/SHA256SUMS) and the [release notes](https://github.com/javicordero/marco/releases/tag/v1.0.0) before running the unsigned installer. It installs for your user in `%LOCALAPPDATA%\Programs\marco` without administrator access; open Marco from Start. Windows 11 x64 is the test target; 32-bit Windows is blocked by the installer. Marco does not change your default image viewer on Windows: set it in Settings → Apps → Default apps if you want it.
 
 <details>
 <summary>Build the latest Windows version</summary>
@@ -125,17 +126,21 @@ You'll need a Wayland or X11 session, Vulkan graphics drivers, Bash, Python 3 an
 ```bash
 # Per-user tarball, no root (keeps explicit viewer choices):
 sha256sum -c SHA256SUMS
-tar -xzf Marco-0.2.0-beta.3-x86_64.tar.gz
-cd Marco-0.2.0-beta.3-x86_64
+tar -xzf Marco-1.0.0-x86_64.tar.gz
+cd Marco-1.0.0-x86_64
 bash install.sh --register
 ~/.local/bin/marco --version
 
 # Or Debian/Ubuntu package (system install; updates come from apt):
-sudo apt install ./marco_0.2.0.beta.3-1_amd64.deb
+sudo apt install ./marco-image-viewer_1.0.0-1_amd64.deb
+
+# Or Fedora / openSUSE package:
+sudo dnf install ./marco-image-viewer-1.0.0-1.x86_64.rpm
+sudo zypper install --allow-unsigned-rpm ./marco-image-viewer-1.0.0-1.x86_64.rpm
 
 # Or the AppImage (no install; update by downloading the new file):
-chmod +x Marco-0.2.0-beta.3-x86_64.AppImage
-./Marco-0.2.0-beta.3-x86_64.AppImage
+chmod +x Marco-1.0.0-x86_64.AppImage
+./Marco-1.0.0-x86_64.AppImage
 ```
 
 Running the tarball installer without `--register` also sets Marco as the default viewer for the supported formats; repeat the installation to update. To remove the tarball install, run `bash install.sh uninstall` from the extracted directory. Your pictures stay where they are.
@@ -184,7 +189,7 @@ The gear button opens the settings window, where the theme (System, Dark or Ligh
 
 ## Privacy and documentation
 
-This beta updates manually: pre-releases ship the four user downloads without the signed updater channel; a stable release will use it for the tarball and Windows installs only (not the .deb or the AppImage). Marco works offline, with no accounts or telemetry. It processes the picture on your computer: recognized text is cached in memory only and never written to disk. There is no library, catalog or persistent thumbnails: open a picture and browse its folder with the arrow keys.
+The tarball and Windows installs can check for signed updates in the app. The .deb and .rpm update by installing the new package, and the AppImage with AppImageUpdate or by downloading the new file. Marco works offline, with no accounts or telemetry. It processes the picture on your computer: recognized text is cached in memory only and never written to disk. There is no library, catalog or persistent thumbnails: open a picture and browse its folder with the arrow keys.
 
 It supports PNG/APNG, JPEG, WebP, GIF, BMP, TIFF, ICO and Netpbm, up to 8192 pixels per side and 256 MiB. Animations are shown as a still image and TIFF files by their first page. No editing or conversion.
 
