@@ -12,9 +12,10 @@ publican en la release.
 | Windows x64 | `Marco-<versión>-x64-setup.exe` (Inno por usuario, sin firma Authenticode) | Solo estable, vía el `.bin` firmado que publica la release |
 | Debian/Ubuntu amd64 | `marco_<versión.>-1_amd64.deb` (punto en el nombre de fichero, p. ej. `marco_0.2.0.beta.2-1_amd64.deb`; la versión interna del control conserva la `~` de Debian, `0.2.0~beta.2-1`) | No: actualiza `apt` |
 | Linux x86_64 | `Marco-<versión>-x86_64.tar.gz` (por usuario, `~/.local`) | Solo estable, vía el `.bin` firmado |
-| Linux x86_64 | `Marco-<versión>-x86_64.AppImage` (portable, actualización manual) | No: se descarga la versión nueva |
+| Linux x86_64 | `Marco-<versión>-x86_64.AppImage` (portable) | Con AppImageUpdate, o descargando la versión nueva |
+| Linux x86_64 | `Marco-<versión>-x86_64.AppImage.zsync` | Lo usa AppImageUpdate para bajar solo los cambios; no es una descarga de usuario |
 
-Las pre-releases publican solo los cuatro artefactos de usuario con
+Las pre-releases publican solo los artefactos de usuario y el `.zsync` con
 `SHA256SUMS`, sin `.bin`: el canal firmado (`<app>-<plataforma>-x86_64.bin`
 + `.update`) es solo del canal estable. Esa es la misma regla que aplica
 Capturador.
@@ -47,7 +48,7 @@ cargo build --release --locked
 
 ## Linux
 
-Base de compilación de la release: Ubuntu 24.04 (glibc 2.39 o posterior).
+Base de compilación de la release: Ubuntu 22.04 (glibc 2.35 o posterior).
 Compilar en una distro más nueva sube el suelo de glibc del binario: el
 `.deb` lo deriva con `readelf` y el tarball/AppImage lo heredan.
 
@@ -63,12 +64,18 @@ las herramientas fijadas en `capturador` (linuxdeploy
 `1-alpha-20251107-1`). Con `--appdir-only` el script de AppImage solo
 prepara el `AppDir`, sin empaquetar las bibliotecas.
 
+El AppImage lleva dentro su información de actualización. Con `zsyncmake`
+(paquete `zsync`) el script genera además el `.zsync`. Una pre-release sigue
+todas las versiones publicadas; una estable, solo las estables.
+
 Dependencias en ejecución: el binario solo enlaza directamente libc,
 libstdc++ y libgcc_s (el OCR va enlazado en estático dentro del binario);
-Rune carga por `dlopen` libxkbcommon, libwayland-client, libxcb y Vulkan.
+Rune carga por `dlopen` libxkbcommon, libwayland-client, las bibliotecas
+cliente de X11 y Vulkan.
 El `.deb` lo declara en `Depends`/`Recommends`; el tarball no resuelve
 nada (mismo sistema de bibliotecas), y el AppImage empaqueta las
-bibliotecas con `linuxdeploy`.
+bibliotecas con `linuxdeploy` y lleva aparte `libxkbcommon-x11`, que `AppRun`
+usa solo si el sistema no la tiene.
 
 ## Iconos
 
