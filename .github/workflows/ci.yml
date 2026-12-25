@@ -1,6 +1,7 @@
 name: CI
 
-# PR/manual only: full packaging. Push to main runs Linux tests.
+# Push and PR run fast Linux tests. Full packaging and Windows release
+# verification run on workflow_dispatch only (and release.yml on tags/candidates).
 # Windows verification for Marco: compile for MSVC x64 on a real Windows
 # runner, run the test suite, measure marco.exe, compile the Inno installer
 # (packaging/build-installer.ps1) and upload both as internal verification
@@ -30,7 +31,7 @@ env:
 
 jobs:
   windows:
-    if: github.event_name != 'push'
+    if: github.event_name == 'workflow_dispatch'
     name: Windows x64 build and tests
     runs-on: windows-latest
     timeout-minutes: 90
@@ -99,7 +100,7 @@ jobs:
           if-no-files-found: error
 
   linux-package:
-    name: Linux packaging (tarball, .deb and AppImage)
+    name: Linux tests
     # Pin the glibc baseline independently of the development machine
     # (Arch ships a much newer glibc than the release target).
     runs-on: ubuntu-22.04
@@ -130,19 +131,19 @@ jobs:
         run: cargo test --locked
 
       - name: Build portable tarball
-        if: github.event_name != 'push'
+        if: github.event_name == 'workflow_dispatch'
         run: bash packaging/linux/build-tarball.sh
 
       - name: Build Debian package
-        if: github.event_name != 'push'
+        if: github.event_name == 'workflow_dispatch'
         run: bash packaging/linux/build-deb.sh --skip-build
 
       - name: Build RPM package
-        if: github.event_name != 'push'
+        if: github.event_name == 'workflow_dispatch'
         run: bash packaging/linux/build-rpm.sh --skip-build
 
       - name: Download AppImage tools
-        if: github.event_name != 'push'
+        if: github.event_name == 'workflow_dispatch'
         # Same pinned tools and strip workaround as the release workflow.
         run: |
           set -eu
@@ -160,11 +161,11 @@ jobs:
           echo "APPIMAGETOOL=$tools/appimagetool" >> "$GITHUB_ENV"
 
       - name: Build AppImage
-        if: github.event_name != 'push'
+        if: github.event_name == 'workflow_dispatch'
         run: bash packaging/linux/build-appimage.sh --skip-build
 
       - uses: actions/upload-artifact@v4
-        if: github.event_name != 'push'
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: marco-linux-packages
           path: |
