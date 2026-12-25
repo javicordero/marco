@@ -18,7 +18,8 @@ texto directamente de la imagen, sin conexión.
 | Platform | Direct download |
 | --- | --- |
 | Windows x64 | [Installer (.exe)](https://github.com/javicordero/marco/releases/download/v1.0.0/Marco-1.0.0-x64-setup.exe) |
-| Debian / Ubuntu amd64 | [Package (.deb)](https://github.com/javicordero/marco/releases/download/v1.0.0/marco_1.0.0-1_amd64.deb) |
+| Debian / Ubuntu amd64 | [Package (.deb)](https://github.com/javicordero/marco/releases/download/v1.0.0/marco-image-viewer_1.0.0-1_amd64.deb) |
+| Fedora / openSUSE x86_64 | [Package (.rpm)](https://github.com/javicordero/marco/releases/download/v1.0.0/marco-image-viewer-1.0.0-1.x86_64.rpm) |
 | Linux x86_64 | [Per-user install (.tar.gz)](https://github.com/javicordero/marco/releases/download/v1.0.0/Marco-1.0.0-x86_64.tar.gz) |
 | Linux x86_64 | [AppImage](https://github.com/javicordero/marco/releases/download/v1.0.0/Marco-1.0.0-x86_64.AppImage) |
 
@@ -43,8 +44,12 @@ Cierra Marco antes de actualizar.
   `Marco-1.0.0-x86_64.tar.gz` y ejecuta `bash install.sh
   --register` (conserva tu visor predeterminado) o `bash install.sh` (te
   selecciona además como predeterminado). Queda en `~/.local/bin/marco`.
-- **Debian/Ubuntu amd64:** `sudo apt install ./marco_1.0.0-1_amd64.deb`.
-  Es instalación de sistema, en `/usr/bin/marco`.
+- **Debian/Ubuntu amd64:** `sudo apt install ./marco-image-viewer_1.0.0-1_amd64.deb`.
+  Es instalación de sistema, en `/usr/bin/marco`. Sustituye al paquete
+  `marco` de las betas y es incompatible con el `marco` de MATE.
+- **Fedora:** `sudo dnf install ./marco-image-viewer-1.0.0-1.x86_64.rpm`.
+- **openSUSE:** `sudo zypper install --allow-unsigned-rpm
+  ./marco-image-viewer-1.0.0-1.x86_64.rpm`.
 - **Linux x86_64, AppImage:** descarga
   `Marco-1.0.0-x86_64.AppImage`, dale permiso con
   `chmod +x Marco-1.0.0-x86_64.AppImage` y ejecútalo. Para
@@ -63,5 +68,5 @@ descarga. En Windows, compara
 `Get-FileHash .\Marco-1.0.0-x64-setup.exe -Algorithm SHA256` con la
 entrada del instalador. Si el hash no coincide, detente.
 
-El `.deb` se actualiza descargando el paquete nuevo y la AppImage, con
+El `.deb` y el `.rpm` se actualizan descargando el paquete nuevo y la AppImage, con
 AppImageUpdate o descargando el archivo nuevo.
