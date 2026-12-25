@@ -114,7 +114,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             pkg-config libxkbcommon-dev libxkbcommon-x11-0 zsync libwayland-dev cmake build-essential \
-            desktop-file-utils
+            desktop-file-utils rpm
 
       - name: Rust toolchain
         run: |
@@ -136,6 +136,10 @@ jobs:
       - name: Build Debian package
         if: github.event_name != 'push'
         run: bash packaging/linux/build-deb.sh --skip-build
+
+      - name: Build RPM package
+        if: github.event_name != 'push'
+        run: bash packaging/linux/build-rpm.sh --skip-build
 
       - name: Download AppImage tools
         if: github.event_name != 'push'
@@ -166,6 +170,7 @@ jobs:
           path: |
             packaging/linux/out/*.tar.gz
             packaging/linux/out/*.deb
+            packaging/linux/out/*.rpm
             packaging/linux/out/*.AppImage
             packaging/linux/out/*.AppImage.zsync
           retention-days: 1
