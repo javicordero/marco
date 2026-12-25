@@ -34,7 +34,7 @@
 ; caché de datos OCR y las preferencias) no se borran.
 
 #define AppName "Marco"
-#define AppVersion "0.2.0-beta.3"
+#define AppVersion "1.0.0"
 #define AppVersionNumeric "0.2.0.2"
 #define AppPublisher "Javier Cordero"
 #define AppExeName "marco.exe"
@@ -45,7 +45,7 @@
 AppId={{ACC034DB-CED4-40AA-A17F-B8EA110553BE}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppVerName={#AppName} {#AppVersion} (beta)
+AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppPublisher}
 DefaultDirName={localappdata}\Programs\marco
 DisableDirPage=yes
