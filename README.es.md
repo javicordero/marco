@@ -22,7 +22,7 @@
 
 [![Marco en acción: copiar texto de un póster, recorrer una carpeta y hacer zoom](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003-es.webp)](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003-es.mp4)
 
-[Descargar el vídeo con sonido](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003-es.mp4) · 0:34 · MP4 · 1080p60 · 17 MB
+[Descargar el vídeo con sonido](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003-es.mp4) · 0:28 · MP4 · 1080p60 · 17 MB
 
 Abre una captura con **Abrir** o soltando el archivo sobre la ventana. Las imágenes pequeñas conservan su tamaño original; las grandes se ajustan sin pasar del 100 %.
 

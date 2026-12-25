@@ -22,7 +22,7 @@
 
 [![Marco in action: copying text from a poster, browsing a folder and zooming in](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003.webp)](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003.mp4)
 
-[Download the video with sound](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003.mp4) · 0:34 · MP4 · 1080p60 · 17 MB
+[Download the video with sound](https://raw.githubusercontent.com/javicordero/marco/main/Marco-003.mp4) · 0:28 · MP4 · 1080p60 · 17 MB
 
 Open a screenshot with **Open** or by dropping the file onto the window. Small pictures keep their original size; large ones fit without going past 100%.
 
