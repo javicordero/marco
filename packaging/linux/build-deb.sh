@@ -74,6 +74,11 @@ done
 command -v cargo >/dev/null 2>&1 || [ -n "$BINARY" ] ||
     die "cargo not found; install Rust or pass --binary"
 
+# Debian and Ubuntu already ship a "marco" package (the MATE window manager),
+# and an upgrade would replace this one with it. The binary is still marco, so
+# the two cannot be installed together.
+DEB_NAME=marco-image-viewer
+
 VERSION=$(app_version)
 # Debian packaging revision, not the application version. A pre-release
 # suffix sorts after the release with a hyphen (0.2.0-beta.2-1 would read as
@@ -123,12 +128,15 @@ HOME_URL=$(project_url)
 
 mkdir -p "$STAGE/DEBIAN"
 {
-    printf 'Package: %s\n' "$APP_NAME"
+    printf 'Package: %s\n' "$DEB_NAME"
     printf 'Version: %s\n' "$DEB_VERSION"
     printf 'Architecture: %s\n' "$ARCH"
     printf 'Maintainer: %s\n' "$MAINTAINER"
     printf 'Installed-Size: %s\n' "$SIZE"
     printf 'Depends: %s\n' "$DEPENDS"
+    # Up to 0.2.0-beta.3 this package was called marco: take over from it.
+    printf 'Conflicts: marco\n'
+    printf 'Replaces: marco (<< 1.0)\n'
     printf 'Recommends: mesa-vulkan-drivers, xdg-desktop-portal, xdg-desktop-portal-kde | xdg-desktop-portal-gnome | xdg-desktop-portal-gtk, zenity | kdialog, libfontconfig1, hicolor-icon-theme, dbus-user-session\n'
     printf 'Section: graphics\n'
     printf 'Priority: optional\n'
@@ -175,7 +183,7 @@ build_deb_without_dpkg() {
     rm -rf "$tmp"
 }
 
-DEB=$OUTPUT_DIR/${APP_NAME}_${DEB_FILENAME_VERSION}_${ARCH}.deb
+DEB=$OUTPUT_DIR/${DEB_NAME}_${DEB_FILENAME_VERSION}_${ARCH}.deb
 rm -f "$DEB" "$DEB.sha256"
 
 if command -v dpkg-deb >/dev/null 2>&1; then
