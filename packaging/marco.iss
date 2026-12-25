@@ -34,7 +34,7 @@
 ; caché de datos OCR y las preferencias) no se borran.
 
 #define AppName "Marco"
-#define AppVersion "0.2.0-beta.2"
+#define AppVersion "0.2.0-beta.3"
 #define AppVersionNumeric "0.2.0.2"
 #define AppPublisher "Javier Cordero"
 #define AppExeName "marco.exe"
