@@ -5,7 +5,7 @@ name: CI
 # runner, run the test suite, measure marco.exe, compile the Inno installer
 # (packaging/build-installer.ps1) and upload both as internal verification
 # artifacts (not a release). Linux also builds the tarball, .deb and
-# AppImage packages on the Ubuntu 24.04 (glibc 2.39) baseline. See
+# AppImage packages on the Ubuntu 22.04 (glibc 2.35) baseline. See
 # docs/windows-ocr.md and packaging/README.md.
 on:
   push:
@@ -102,7 +102,7 @@ jobs:
     name: Linux packaging (tarball, .deb and AppImage)
     # Pin the glibc baseline independently of the development machine
     # (Arch ships a much newer glibc than the release target).
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -113,7 +113,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            pkg-config libxkbcommon-dev libwayland-dev cmake build-essential \
+            pkg-config libxkbcommon-dev libxkbcommon-x11-0 zsync libwayland-dev cmake build-essential \
             desktop-file-utils
 
       - name: Rust toolchain
@@ -123,6 +123,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
+          key: ubuntu-22.04
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Test
@@ -166,5 +167,6 @@ jobs:
             packaging/linux/out/*.tar.gz
             packaging/linux/out/*.deb
             packaging/linux/out/*.AppImage
+            packaging/linux/out/*.AppImage.zsync
           retention-days: 1
           if-no-files-found: error

@@ -189,8 +189,8 @@ runtime_depends() {
         if [ -n "$minimum" ]; then libc="libc6 (>= $minimum)"; fi
     fi
     # Loaded at run time (dlopen), so readelf cannot see them:
-    # xkbcommon (keyboard), wayland-client, libxcb (X11) and Vulkan (rendering).
-    packages="$packages,$libc,libxkbcommon0,libwayland-client0,libxcb1,libvulkan1"
+    # xkbcommon (keyboard), wayland-client, the X11 client libraries and Vulkan (rendering).
+    packages="$packages,$libc,libxkbcommon0,libxkbcommon-x11-0,libwayland-client0,libx11-6,libx11-xcb1,libxcb1,libxcursor1,libxi6,libvulkan1"
     printf '%s\n' "$packages" |
         tr ',' '\n' |
         sed 's/^[[:space:]]*//;s/[[:space:]]*$//' |
