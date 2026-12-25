@@ -1,0 +1,67 @@
+# Marco 1.0.0
+
+Primera versión estable de Marco: un visor de imágenes local para Linux y
+Windows. Abre una captura, amplía la letra pequeña hasta un 3200 % y copia el
+texto directamente de la imagen, sin conexión.
+
+## Novedades
+
+- **Deja de ser beta.** Las funciones son las mismas que en la beta.3.
+- **Actualizaciones firmadas:** desde esta versión, la instalación de Windows
+  y la de Linux por usuario (`.tar.gz`) pueden buscar versiones nuevas desde la
+  propia aplicación. Si vienes de una beta, descarga esta versión a mano.
+- Las notas de la
+  [beta.3](https://github.com/javicordero/marco/releases/tag/v0.2.0-beta.3)
+  cuentan los últimos cambios: ventana de ajustes, compatibilidad desde Ubuntu
+  22.04 y AppImage actualizable.
+
+| Platform | Direct download |
+| --- | --- |
+| Windows x64 | [Installer (.exe)](https://github.com/javicordero/marco/releases/download/v1.0.0/Marco-1.0.0-x64-setup.exe) |
+| Debian / Ubuntu amd64 | [Package (.deb)](https://github.com/javicordero/marco/releases/download/v1.0.0/marco_1.0.0-1_amd64.deb) |
+| Linux x86_64 | [Per-user install (.tar.gz)](https://github.com/javicordero/marco/releases/download/v1.0.0/Marco-1.0.0-x86_64.tar.gz) |
+| Linux x86_64 | [AppImage](https://github.com/javicordero/marco/releases/download/v1.0.0/Marco-1.0.0-x86_64.AppImage) |
+
+[SHA256SUMS](https://github.com/javicordero/marco/releases/download/v1.0.0/SHA256SUMS)
+
+Abre una imagen con **Abrir** o soltando el archivo sobre la ventana. Pulsa
+**Texto** (`Ctrl+T`) y arrastra sobre las palabras para copiarlas con
+`Ctrl+C` o el clic derecho; «Copiar todo» conserva la selección y «Ver
+texto» abre la transcripción completa. Las flechas recorren la carpeta sin
+importarla.
+
+## Elige una descarga
+
+Cierra Marco antes de actualizar.
+
+- **Windows x64:** ejecuta `Marco-1.0.0-x64-setup.exe` para una
+  instalación por usuario en `%LOCALAPPDATA%\Programs\marco`, sin
+  administrador. El instalador no lleva firma Authenticode: SmartScreen
+  puede avisar. Windows 11 es el objetivo; 32 bits está bloqueado. El
+  runtime VC++ necesario va junto al ejecutable.
+- **Linux x86_64, por usuario:** verifica `SHA256SUMS`, extrae
+  `Marco-1.0.0-x86_64.tar.gz` y ejecuta `bash install.sh
+  --register` (conserva tu visor predeterminado) o `bash install.sh` (te
+  selecciona además como predeterminado). Queda en `~/.local/bin/marco`.
+- **Debian/Ubuntu amd64:** `sudo apt install ./marco_1.0.0-1_amd64.deb`.
+  Es instalación de sistema, en `/usr/bin/marco`.
+- **Linux x86_64, AppImage:** descarga
+  `Marco-1.0.0-x86_64.AppImage`, dale permiso con
+  `chmod +x Marco-1.0.0-x86_64.AppImage` y ejecútalo. Para
+  desinstalar, borra el archivo.
+
+Los paquetes de Linux están compilados en Ubuntu 22.04: requieren glibc
+2.35 o posterior, un controlador Vulkan y el portal de archivos del
+escritorio. El OCR y sus datos van dentro del binario; no hace falta ningún
+`tesseract` del sistema. Tus imágenes no se mueven.
+
+## Verificación y actualización
+
+Compara la descarga con `SHA256SUMS` de esta release. En Linux,
+`sha256sum --check --ignore-missing SHA256SUMS` en el directorio de
+descarga. En Windows, compara
+`Get-FileHash .\Marco-1.0.0-x64-setup.exe -Algorithm SHA256` con la
+entrada del instalador. Si el hash no coincide, detente.
+
+El `.deb` se actualiza descargando el paquete nuevo y la AppImage, con
+AppImageUpdate o descargando el archivo nuevo.
