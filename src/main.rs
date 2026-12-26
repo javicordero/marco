@@ -442,13 +442,10 @@ fn main() {
         vec![
             rune::WindowSpec::from_app("main", panel).boxed(),
             rune::WindowSpec::from_app("settings", settings_app)
-                .configured_options(
-                    rune::WindowOptions {
-                        visible: false,
-                        min_size: Some((640., 480.)),
-                        ..Default::default()
-                    }
-                    .into(),
+                .options(
+                    rune::WindowOptions::default()
+                        .visible(false)
+                        .min_size((640., 480.)),
                 )
                 .boxed(),
         ]

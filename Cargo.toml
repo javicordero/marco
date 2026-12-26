@@ -8,7 +8,7 @@ repository = "https://github.com/javicordero/marco"
 [dependencies]
 rune-settings = { path = "vendor/rune-settings" }
 rune-updater = { path = "vendor/rune-updater" }
-rune = { git = "https://github.com/anomalyco/rune", rev = "a32440d3cf787e90bb9eafcf6618ea1b67eadfac", features = ["native-file-dialog"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75", default-features = false, features = ["native-file-dialog", "icons", "png", "text-selection", "x11"] }
 image = { version = "0.25.10", default-features = false, features = ["png","jpeg","webp","bmp","gif","ico","tiff","pnm"] }
 png = "0.18.1"
 zune-jpeg = "0.5.15"
@@ -21,16 +21,15 @@ sha2 = "0.10"
 # lockfile as a transitive dependency; no system library at runtime).
 flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
 
-[profile.release]
-strip = "symbols"
+[profile.dev]
+debug = "line-tables-only"
 
-# Cargo does not inherit [patch.crates-io] from dependencies; keep these on the same URL and rev as `rune`.
-[patch.crates-io]
-wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "a32440d3cf787e90bb9eafcf6618ea1b67eadfac" }
-naga = { git = "https://github.com/anomalyco/rune", rev = "a32440d3cf787e90bb9eafcf6618ea1b67eadfac" }
-winit = { git = "https://github.com/anomalyco/rune", rev = "a32440d3cf787e90bb9eafcf6618ea1b67eadfac" }
-sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "a32440d3cf787e90bb9eafcf6618ea1b67eadfac" }
-parley_engine = { git = "https://github.com/anomalyco/rune", rev = "a32440d3cf787e90bb9eafcf6618ea1b67eadfac" }
-accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "a32440d3cf787e90bb9eafcf6618ea1b67eadfac" }
-accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "a32440d3cf787e90bb9eafcf6618ea1b67eadfac" }
-accesskit_unix = { git = "https://github.com/anomalyco/rune", rev = "a32440d3cf787e90bb9eafcf6618ea1b67eadfac" }
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+strip = true
+
+[lints.clippy]
+await_holding_lock = "deny"
+dbg_macro = "deny"
