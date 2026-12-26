@@ -250,7 +250,7 @@ fn update_pill(s: &State, accent: Color) -> Option<El> {
                             .color(accent),
                     ),
             )
-            .on_press_tx(|_: &mut State, tx| {
+            .on_press(|_: &mut State, tx: &mut Tx| {
                 if rune_updater::restart() {
                     tx.quit();
                 }
@@ -297,7 +297,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             .hover_fill(if active { ink } else { hover })
             .press_fill(if active { ink } else { hover })
             .child(content)
-            .on_press_tx(move |s: &mut State, tx| s.act(action, tx))
+            .on_press(move |s: &mut State, tx: &mut Tx| s.act(action, tx))
     };
     let unit = if pill.is_some() && w < 430. {
         25.
@@ -798,7 +798,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                         .font(rune::TextStyle::new(12., 400.))
                         .color(accent),
                 )
-                .on_press_tx(move |s: &mut State, tx| s.act(action, tx))
+                .on_press(move |s: &mut State, tx: &mut Tx| s.act(action, tx))
         };
         if selected {
             menu = menu.child(item(

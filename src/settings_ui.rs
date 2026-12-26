@@ -10,24 +10,13 @@ use crate::{
 use rune::{AppHandle, Cx, El, text};
 use rune_settings::{Choice, Form, Look};
 use std::path::PathBuf;
+#[derive(Default)]
 pub struct SettingsWindow {
     pub(crate) spanish: bool,
     pub(crate) dark: Option<bool>,
     choice: Choice,
     main: Option<AppHandle<State>>,
     dir: Option<PathBuf>,
-}
-
-impl Default for SettingsWindow {
-    fn default() -> Self {
-        Self {
-            spanish: false,
-            dark: None,
-            choice: Choice::default(),
-            main: None,
-            dir: None,
-        }
-    }
 }
 
 impl SettingsWindow {
