@@ -35,7 +35,7 @@
 
 #define AppName "Marco"
 #define AppVersion "1.0.1"
-#define AppVersionNumeric "0.2.0.2"
+#define AppVersionNumeric "1.0.1.0"
 #define AppPublisher "Javier Cordero"
 #define AppExeName "marco.exe"
 
