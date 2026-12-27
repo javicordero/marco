@@ -99,7 +99,9 @@ pub fn view(s: &SettingsWindow, cx: &mut Cx<SettingsWindow>) -> El {
             .font(rune_settings::CAPTION)
             .color(look.muted),
     );
-    form.finish(
+    cx.caption_color(look.text);
+    let chrome = cx.chrome_insets();
+    let body = form.finish(
         look.general(
             s.tr("Ajustes", "Settings"),
             "General",
@@ -107,5 +109,13 @@ pub fn view(s: &SettingsWindow, cx: &mut Cx<SettingsWindow>) -> El {
             look.immediate::<SettingsWindow>(group, s.spanish),
         )
         .key("settings-root"),
+    );
+    rune_settings::wrap_titlebar::<SettingsWindow>(
+        look,
+        chrome,
+        rune_settings::show_controls(chrome, cx.is_full_screen()).then(|| cx.is_maximized()),
+        s.tr("Ajustes de Marco", "Marco Settings"),
+        include_bytes!("../assets/icon.png"),
+        body,
     )
 }

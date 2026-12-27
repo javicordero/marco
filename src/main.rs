@@ -380,7 +380,8 @@ fn main() {
     let _ = rune::set_app_icon(include_bytes!("../assets/icon.png").as_slice());
     let panel = App::new(spec)
         .args([])
-        .app_id("io.github.javicordero.marco");
+        .app_id("io.github.javicordero.marco")
+        .titlebar(rune_settings::integrated_titlebar(52.));
     let handle = panel.handle();
     let settings_spec = AppSpec::new(
         settings_title,
@@ -398,7 +399,11 @@ fn main() {
             .run();
         return;
     }
-    let settings_app = App::new(settings_spec).windowless();
+    let settings_app = App::new(settings_spec)
+        .titlebar(rune_settings::integrated_titlebar(
+            rune_settings::TITLEBAR_HEIGHT,
+        ))
+        .windowless();
     let settings_handle = settings_app.handle();
     let settings_main = handle.clone();
     let settings_dir = settings::config_dir();
