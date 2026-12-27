@@ -262,8 +262,20 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let (w, h) = cx.window_size();
     let dpi = cx.env().scale;
     let [bg, surface, ink, accent, hover] = palette(s.dark.unwrap_or(cx.system_dark()));
+    cx.caption_color(ink);
+    let chrome = cx.chrome_insets();
     let pill = update_pill(s, accent);
-    let compact = w < if pill.is_some() { 660. } else { 560. };
+    let controls = rune_settings::show_controls(chrome, cx.is_full_screen());
+    let bar_w = (w
+        - chrome.leading
+        - chrome.trailing
+        - if controls {
+            rune_settings::CONTROLS_WIDTH + 6.
+        } else {
+            0.
+        })
+    .max(0.);
+    let compact = bar_w < if pill.is_some() { 684. } else { 584. };
     let button = |id: &'static str,
                   glyph: Option<&'static rune::Icon>,
                   caption: &str,
@@ -308,13 +320,19 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     };
     let spacer = || el().grow(1.).min_w(0.);
     let divider = || el().size(1., 18.).fill(ink.alpha(0.16));
+    let pad = if compact { 6. } else { 14. };
     let mut bar = row()
         .key("toolbar")
         .size(w, 52.)
-        .px(if compact { 6. } else { 14. })
+        .pl(chrome.leading + pad)
+        .pr(chrome.trailing + pad)
         .items_center()
         .gap(if compact { 2. } else { 6. })
         .fill(surface)
+        .window_drag()
+        .child(rune_settings::titlebar_icon(include_bytes!(
+            "../assets/icon.png"
+        )))
         .child(button(
             "open",
             Some(&OPEN),
@@ -394,6 +412,12 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         unit,
         false,
     ));
+    if controls {
+        bar = bar.child(rune_settings::window_controls::<State>(
+            ink,
+            cx.is_maximized(),
+        ));
+    }
     let transcript = s
         .ocr
         .as_ref()
