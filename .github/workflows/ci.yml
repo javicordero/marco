@@ -158,12 +158,23 @@ jobs:
 
   linux-package:
     name: Linux tests
+    if: ${{ !cancelled() }}
     needs: plan
     # Pin the glibc baseline independently of the development machine
     # (Arch ships a much newer glibc than the release target).
     runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
+      - name: Require a valid CI plan
+        env:
+          PLAN_RESULT: ${{ needs.plan.result }}
+          MODE: ${{ needs.plan.outputs.mode }}
+          SHOULD_RUN: ${{ needs.plan.outputs.should_run }}
+        run: |
+          set -eu
+          test "$PLAN_RESULT" = success
+          case "$MODE" in full|selected|docs|packaging) ;; *) exit 1 ;; esac
+          case "$SHOULD_RUN" in true|false) ;; *) exit 1 ;; esac
       - name: Start timer
         run: echo "JOB_START_TS=$(date +%s)" >> "$GITHUB_ENV"
 
@@ -290,3 +301,17 @@ jobs:
             echo "- Reason: ${REASON}"
             echo "- Elapsed: ${elapsed}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  nightly-windows:
+    needs: plan
+    if: github.event_name == 'schedule' && needs.plan.outputs.should_run == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: false
+      - run: cargo test --locked --workspace
