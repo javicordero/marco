@@ -208,6 +208,14 @@ fn flag(c: &Config, name: &str, value: bool) -> Result<()> {
     Ok(())
 }
 
+const INITIAL_DELAY: Duration = Duration::from_secs(3);
+const CHECK_INTERVAL: Duration = Duration::from_secs(6 * 3600);
+const RETRY_DELAYS: [u64; 3] = [5 * 60, 15 * 60, 60 * 60];
+
+fn retry_delay(failures: usize) -> Duration {
+    Duration::from_secs(RETRY_DELAYS[failures.min(RETRY_DELAYS.len() - 1)])
+}
+
 /// Attach after the first frame; notify pushes a redraw through the host handle.
 pub fn start(notify: impl Fn() + Send + 'static) {
     let Some(c) = CONFIG.get() else { return };
@@ -248,13 +256,14 @@ pub fn start(notify: impl Fn() + Send + 'static) {
             state.phase = Phase::Error;
         }
         publish(state);
-        let mut delay = Duration::from_secs(10);
+        let mut delay = INITIAL_DELAY;
+        let mut failures = 0usize;
         loop {
             let action = match receive.recv_timeout(delay) {
                 Ok(a) => a,
                 Err(mpsc::RecvTimeoutError::Disconnected) => break,
                 Err(_) => {
-                    delay = Duration::from_secs(6 * 3600);
+                    delay = CHECK_INTERVAL;
                     if c.file("manual").exists() || ready().is_some() {
                         continue;
                     }
@@ -262,12 +271,17 @@ pub fn start(notify: impl Fn() + Send + 'static) {
                 }
             };
             let result = match action {
-                Action::Automatic(v) => flag(c, "manual", !v).map(|_| state.automatic = v),
+                Action::Automatic(v) => flag(c, "manual", !v).map(|_| {
+                    state.automatic = v;
+                    if v && ready().is_none() {
+                        let _ = client.send.send(Action::Check);
+                    }
+                }),
                 Action::OnQuit(v) => flag(c, "on-quit", v).map(|_| state.on_quit = v),
                 Action::Check => {
                     state.phase = Phase::Checking;
                     publish(state);
-                    release::check(c).map(|version| {
+                    let res = release::check(c).map(|version| {
                         if let Some(v) = version {
                             *READY.lock().unwrap() = Some(v);
                         }
@@ -276,7 +290,15 @@ pub fn start(notify: impl Fn() + Send + 'static) {
                         } else {
                             Phase::Current
                         };
-                    })
+                    });
+                    if res.is_ok() {
+                        failures = 0;
+                        delay = CHECK_INTERVAL;
+                    } else {
+                        delay = retry_delay(failures);
+                        failures = failures.saturating_add(1);
+                    }
+                    res
                 }
             };
             if let Err(e) = result {
@@ -402,4 +424,20 @@ macro_rules! pill {
             parent
         }
     }};
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn check_schedule_uses_short_initial_delay_and_bounded_backoff() {
+        assert_eq!(INITIAL_DELAY, Duration::from_secs(3));
+        assert_eq!(CHECK_INTERVAL, Duration::from_secs(6 * 3600));
+        assert_eq!(retry_delay(0), Duration::from_secs(5 * 60));
+        assert_eq!(retry_delay(1), Duration::from_secs(15 * 60));
+        assert_eq!(retry_delay(2), Duration::from_secs(60 * 60));
+        assert_eq!(retry_delay(3), Duration::from_secs(60 * 60));
+        assert_eq!(retry_delay(usize::MAX), Duration::from_secs(60 * 60));
+    }
 }

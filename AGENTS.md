@@ -29,3 +29,18 @@ aplicación; la documentación común del proyecto está en la guía compartida.
   `vX.Y.Z-rc.N`). Hotfixes urgentes con rama puntual `release/X.Y` desde el
   tag afectado solo cuando `main` ya lleve cambios no publicables, con
   cherry-pick de vuelta a `main` y borrado posterior.
+
+## Actualizador (`rune-updater`)
+
+- La píldora de actualización (`rune_updater::pill!` o su equivalente local
+  `update_pill` en `src/ui.rs`) debe montarse dentro de un contenedor
+  horizontal (`row()`) de la barra superior / titlebar / tab-strip, antes de
+  `rune_settings::window_controls`, nunca en el `col()` raíz donde pueda pisar
+  `integrated_titlebar` o empujar el chrome.
+- Si ese contenedor se envuelve en `rune::memo(...)`, la clave del memo debe
+  incluir `rune_updater::ready()` y cualquier condición de habilitado/idle para
+  que la píldora aparezca automáticamente al terminar la descarga.
+- En `vendor/rune-updater`: la comprobación automática usa un retardo inicial
+  corto (`3 s`), backoff corto ante fallos (`[5 min, 15 min, 60 min]`,
+  reseteado a `6 h` y `failures = 0` tras un éxito) y encola `Action::Check` de
+  inmediato al activar `Action::Automatic(true)` si `ready().is_none()`.
