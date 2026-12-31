@@ -5,10 +5,9 @@
 use crate::{
     State,
     settings::{self, Settings, ThemeChoice},
-    ui::palette,
 };
 use rune::{AppHandle, Cx, El, text};
-use rune_settings::{Choice, Form, Look};
+use rune_settings::{Choice, Form};
 use std::path::PathBuf;
 #[derive(Default)]
 pub struct SettingsWindow {
@@ -77,16 +76,7 @@ impl SettingsWindow {
     }
 }
 pub fn view(s: &SettingsWindow, cx: &mut Cx<SettingsWindow>) -> El {
-    let [background, surface, text_color, accent, _] = palette(s.dark.unwrap_or(cx.system_dark()));
-    let look = Look {
-        family: rune::Family::Sans,
-        background,
-        surface,
-        text: text_color,
-        accent,
-        muted: text_color.alpha(0.65),
-        border: text_color.alpha(0.12),
-    };
+    let look = crate::ui::look(s.dark.unwrap_or(cx.system_dark()));
     let mut form = Form::new(look, s.choice, |s: &mut SettingsWindow| &mut s.choice);
     let group = form.application(
         s.spanish,
