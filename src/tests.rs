@@ -585,8 +585,8 @@ fn ocr_context_shortcut_and_transcript() {
         board.text().as_deref().map(String::as_str),
         Some("Hola niño")
     );
-    rt.secondary_down(352., 278.);
-    rt.secondary_up(352., 278.);
+    rt.secondary_down(352., 266.);
+    rt.secondary_up(352., 266.);
     rt.frame(0.1);
     let [x, y, w, h] = rt.presented("ocr-menu").unwrap().0;
     assert!(x + w <= 360. && y + h <= 320.);
@@ -673,4 +673,21 @@ fn transcript_scrolls_without_zooming() {
     rt.frame(0.3);
     assert!(rt.presented("ocr-text").unwrap().0[1] < y);
     assert!(rt.state.camera.zoom.is_none());
+}
+
+#[test]
+fn text_bar_buttons_keep_their_margin() {
+    let mut rt = runtime();
+    rt.update(|s, _| {
+        s.ocr = Some(OcrPanel {
+            text: Some(ocr::Recognition::default()),
+            ..Default::default()
+        })
+    });
+    rt.frame(0.1);
+    for key in ["ocr-toggle", "ocr-copy-all", "ocr-close"] {
+        let [_, y, _, h] = rt.presented(key).unwrap().0;
+        // The window is 320 points tall: at least 8 points stay under and over the button.
+        assert!(y + h <= 312. && y >= 320. - 46. + 8., "{key}: {y} {h}");
+    }
 }
