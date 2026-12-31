@@ -21,6 +21,11 @@ enum Action {
     OcrClose,
 }
 
+const TOOLBAR_HEIGHT: f32 = 52.;
+/// 30 point buttons with 8 points of air above and below. The status line uses the same
+/// height so the picture does not move when the text bar opens.
+const FOOTER_HEIGHT: f32 = 46.;
+
 impl State {
     fn tr(&self, es: &'static str, en: &'static str) -> &'static str {
         if self.spanish { es } else { en }
@@ -348,7 +353,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let pad = if compact { 6. } else { 14. };
     let mut bar = row()
         .key("toolbar")
-        .size(w, 52.)
+        .size(w, TOOLBAR_HEIGHT)
         .pl(chrome.leading + pad)
         .pr(chrome.trailing + pad)
         .items_center()
@@ -461,7 +466,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     } else {
         0.
     };
-    let area = [w, (h - 86. - panel_h).max(1.)];
+    let area = [w, (h - TOOLBAR_HEIGHT - FOOTER_HEIGHT - panel_h).max(1.)];
     let mut canvas = col()
         .key("canvas")
         .size(w, area[1])
@@ -605,7 +610,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             ));
     }
     let footer = row()
-        .size(w, 34.)
+        .size(w, FOOTER_HEIGHT)
         .px(10.)
         .items_center()
         .gap(6.)
