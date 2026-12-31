@@ -2,6 +2,7 @@ pub(crate) mod icons;
 use crate::{Camera, Failure, State, camera::Viewport, load, name};
 use icons::*;
 use rune::{Color, Cx, El, FileDialogOptions, Key, KeyEvent, Phase, Tx, col, el, icon, row, text};
+use rune_settings::{Look, Tone};
 
 #[derive(Clone, Copy)]
 enum Action {
@@ -194,6 +195,22 @@ pub(crate) fn palette(dark: bool) -> [Color; 5] {
     .map(|code| rune::color::hex(code).unwrap())
 }
 
+/// The shared settings colours of one theme. Button tones take their paint from here.
+pub(crate) fn look(dark: bool) -> Look {
+    let [background, surface, ink, accent, _] = palette(dark);
+    Look {
+        family: rune::Family::Sans,
+        background,
+        surface,
+        text: ink,
+        accent,
+        muted: ink.alpha(0.68),
+        border: ink.alpha(0.12),
+        on_accent: if dark { surface } else { Color::WHITE },
+        danger: rune::color::hex("#B3261E").unwrap(),
+    }
+}
+
 /// Whether the top-bar update pill shows: only with a verified new
 /// version staged (rune_updater::ready()); source builds never show it,
 /// exactly like Cacharrito's tab-bar pill.
@@ -264,6 +281,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let [bg, surface, ink, accent, hover] = palette(s.dark.unwrap_or(cx.system_dark()));
     cx.caption_color(ink);
     let chrome = cx.chrome_insets();
+    let tones = look(s.dark.unwrap_or(cx.system_dark()));
     let pill = update_pill(s, accent);
     let controls = rune_settings::show_controls(chrome, cx.is_full_screen());
     let bar_w = (w
@@ -282,8 +300,15 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                   label: &str,
                   action: Action,
                   width: f32,
-                  active: bool| {
-        let color = if active { surface } else { ink };
+                  active: bool,
+                  tone: Option<Tone>| {
+        // Text buttons carry a tone; toolbar tools show only whether they are on.
+        let paint = tone.map(|tone| tones.tone(tone));
+        let (fill, hover_fill, press_fill, color, weight) = match paint {
+            Some(p) => (p.fill, p.hover, p.press, p.ink, p.weight),
+            None if active => (accent, ink, ink, surface, 600.),
+            None => (surface, hover, hover, ink, 600.),
+        };
         let mut content = row().items_center().gap(6.);
         if let Some(i) = glyph {
             content = content.child(icon(i, 18.).color(color));
@@ -291,7 +316,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         if !caption.is_empty() {
             content = content.child(
                 text(caption)
-                    .font(rune::TextStyle::new(13., 600.))
+                    .font(rune::TextStyle::new(13., weight))
                     .color(color),
             );
         }
@@ -305,9 +330,9 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             .focusable(true)
             .focus_ring(2., 1., accent)
             .cursor(rune::Cursor::Pointer)
-            .fill(if active { accent } else { surface })
-            .hover_fill(if active { ink } else { hover })
-            .press_fill(if active { ink } else { hover })
+            .fill(fill)
+            .hover_fill(hover_fill)
+            .press_fill(press_fill)
             .child(content)
             .on_press(move |s: &mut State, tx: &mut Tx| s.act(action, tx))
     };
@@ -341,6 +366,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             Action::Open,
             if compact { unit } else { 82. },
             false,
+            None,
         ))
         .child(divider())
         .child(button(
@@ -351,6 +377,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             Action::Previous,
             unit,
             false,
+            None,
         ))
         .child(button(
             "next",
@@ -360,6 +387,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             Action::Next,
             unit,
             false,
+            None,
         ))
         .child(spacer())
         .child(button(
@@ -370,6 +398,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             Action::Actual,
             48.,
             false,
+            None,
         ))
         .child(button(
             "fit",
@@ -379,6 +408,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             Action::Fit,
             unit,
             false,
+            None,
         ))
         .child(button(
             "full",
@@ -388,6 +418,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             Action::Full,
             unit,
             false,
+            None,
         ))
         .child(divider())
         .child(button(
@@ -398,6 +429,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             Action::Ocr,
             if compact { unit } else { 84. },
             s.ocr.is_some(),
+            None,
         ))
         .child(spacer());
     if let Some(pill) = pill {
@@ -411,6 +443,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         Action::Settings,
         unit,
         false,
+        None,
     ));
     if controls {
         bar = bar.child(rune_settings::window_controls::<State>(
@@ -567,7 +600,8 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                 s.tr("Abrir · Ctrl+O", "Open · Ctrl+O"),
                 Action::Open,
                 152.,
-                true,
+                false,
+                Some(Tone::Primary),
             ));
     }
     let footer = row()
@@ -625,6 +659,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                 Action::Transcript,
                 if compact { 32. } else { 110. },
                 false,
+                Some(Tone::Soft),
             ));
         }
         footer = footer.child(
@@ -659,7 +694,8 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                 if done { copied } else { all },
                 Action::CopyAll,
                 122.,
-                !selected,
+                false,
+                Some(if selected { Tone::Soft } else { Tone::Primary }),
             ));
             if selected {
                 let done = p.copied && !p.copied_all;
@@ -674,7 +710,8 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                     },
                     Action::OcrCopy,
                     90.,
-                    true,
+                    false,
+                    Some(Tone::Primary),
                 ));
             }
         }
@@ -686,6 +723,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
             Action::OcrClose,
             30.,
             false,
+            None,
         ))
     } else {
         let status = s.status();
@@ -882,6 +920,51 @@ mod tests {
                 assert!(ratio(fg, bg) >= 4.5)
             }
             assert!(ratio(accent, hover) >= 3.);
+        }
+    }
+
+    #[test]
+    fn every_tone_keeps_its_label_legible() {
+        // Rune blends in encoded sRGB by default, not in linear light.
+        let encode = |c: f32| {
+            if c <= 0.0031308 {
+                12.92 * c
+            } else {
+                1.055 * c.powf(1. / 2.4) - 0.055
+            }
+        };
+        let decode = |c: f32| {
+            if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        let over = |top: Color, back: Color| {
+            let mix = |t: f32, b: f32| decode(encode(t) * top.a + encode(b) * (1. - top.a));
+            Color {
+                r: mix(top.r, back.r),
+                g: mix(top.g, back.g),
+                b: mix(top.b, back.b),
+                a: 1.,
+            }
+        };
+        let ratio = |a: Color, b: Color| {
+            let (a, b) = (a.luminance(), b.luminance());
+            (a.max(b) + 0.05) / (a.min(b) + 0.05)
+        };
+        for dark in [false, true] {
+            let tones = look(dark);
+            for tone in [Tone::Primary, Tone::Soft, Tone::Quiet, Tone::Destroy] {
+                let paint = tones.tone(tone);
+                for fill in [paint.fill, paint.hover, paint.press] {
+                    for back in [tones.background, tones.surface] {
+                        let back = over(fill, back);
+                        let got = ratio(over(paint.ink, back), back);
+                        assert!(got >= 4.5, "{tone:?} dark={dark}: {got:.2}");
+                    }
+                }
+            }
         }
     }
 
