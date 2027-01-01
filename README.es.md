@@ -70,7 +70,7 @@ Instalé un Arch Linux vacío y empecé a desarrollar cada aplicación que neces
 
 ## Descarga Marco 1.0.5
 
-Para Linux y Windows. Los paquetes de Linux están compilados en Ubuntu 22.04 (glibc 2.35 o posterior); el objetivo en Windows es Windows 11 x64. El instalador de Windows no lleva firma, así que SmartScreen puede avisar antes de instalar.
+Para Linux y Windows. Los paquetes de Linux están compilados en Ubuntu 22.04 (glibc 2.35 o posterior); el objetivo en Windows es Windows 11 x64. El instalador de Windows no lleva firma, así que SmartScreen puede avisar antes de instalar. Se está solicitando la firma gratuita de SignPath Foundation: [Code signing policy](docs/code-signing-policy.md) (en inglés).
 
 | Plataforma | Descarga directa |
 | --- | --- |
@@ -198,7 +198,7 @@ El tarball y la instalación de Windows pueden buscar actualizaciones firmadas d
 
 Admite PNG/APNG, JPEG, WebP, GIF, BMP, TIFF, ICO y Netpbm, hasta 8192 px por lado y 256 MiB. Las animaciones se muestran como imagen fija y los TIFF por su primera página. Sin edición ni conversión.
 
-[Instalación y requisitos](docs/packaging.md) · [Decisiones](docs/decisiones.md) · [Verificación](docs/pruebas.md) · [Mediciones](docs/rendimiento.md) · [Licencia MIT](LICENSE)
+[Instalación y requisitos](docs/packaging.md) · [Decisiones](docs/decisiones.md) · [Verificación](docs/pruebas.md) · [Mediciones](docs/rendimiento.md) · [Code signing policy](docs/code-signing-policy.md) · [Licencia MIT](LICENSE)
 
 ---
 
