@@ -70,7 +70,7 @@ I started with a bare Arch Linux install and began building every app I needed.
 
 ## Download Marco 1.0.5
 
-For Linux and Windows. Linux packages are built on Ubuntu 22.04 (glibc 2.35 or later); Windows 11 x64 is the target. The Windows installer is unsigned, so SmartScreen may warn before installing.
+For Linux and Windows. Linux packages are built on Ubuntu 22.04 (glibc 2.35 or later); Windows 11 x64 is the target. The Windows installer is unsigned, so SmartScreen may warn before installing. Free signing through SignPath Foundation is being requested: [Code signing policy](docs/code-signing-policy.md).
 
 | Platform | Direct download |
 | --- | --- |
@@ -198,7 +198,7 @@ The tarball and Windows installs can check for signed updates in the app. The .d
 
 It supports PNG/APNG, JPEG, WebP, GIF, BMP, TIFF, ICO and Netpbm, up to 8192 pixels per side and 256 MiB. Animations are shown as a still image and TIFF files by their first page. No editing or conversion.
 
-[Installation and requirements](docs/packaging.md) · [Decisions](docs/decisiones.md) · [Verification](docs/pruebas.md) · [Measurements](docs/rendimiento.md) (Spanish) · [MIT license](LICENSE)
+[Installation and requirements](docs/packaging.md) · [Decisions](docs/decisiones.md) · [Verification](docs/pruebas.md) · [Measurements](docs/rendimiento.md) (Spanish) · [Code signing policy](docs/code-signing-policy.md) · [MIT license](LICENSE)
 
 ---
 

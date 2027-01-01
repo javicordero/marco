@@ -39,7 +39,8 @@ cargo build --release --locked
 - Instala en `%LOCALAPPDATA%\Programs\marco` (minúscula: es la ruta que
   espera el actualizador), sin UAC, sin asociaciones de archivos y sin
   cambios de PATH. Sin firma Authenticode: puede aparecer el aviso de
-  SmartScreen.
+  SmartScreen. El plan para firmarlo está en la
+  [política de firma](../docs/code-signing-policy.md).
 - El icono del ejecutable lo embebe `build.rs` (`packaging\windows\marco.rc`
   + `marco.ico`, generados por `packaging\icons\build-icons.py`); sin
   Windows SDK el ejecutable queda sin icono pero el instalador conserva el
